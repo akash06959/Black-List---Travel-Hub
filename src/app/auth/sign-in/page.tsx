@@ -1,0 +1,134 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { FormField } from "@/components/FormField";
+import { ErrorState } from "@/components/FeedbackStates";
+import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
+
+export default function SignInPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [authError, setAuthError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (submitting) return;
+
+    const nextErrors: Record<string, string> = {};
+    if (!email.trim()) nextErrors.email = "Please enter your email address.";
+    if (!password) nextErrors.password = "Please enter your password.";
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+
+    setErrors({});
+    setAuthError("");
+    setSubmitting(true);
+
+    try {
+      const auth = getFirebaseAuth();
+      if (!auth) {
+        setAuthError(
+          "Firebase Authentication is not configured yet. Add your Firebase keys to .env.local to enable live sign-in, or preview the Customer Area directly."
+        );
+        return;
+      }
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+      setSignedIn(true);
+    } catch {
+      setAuthError("Could not sign in with that email and password. Please check your details.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <SiteHeader />
+
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 py-12">
+        <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
+          <h1 className="text-[30px] text-[var(--color-text)]">Sign in</h1>
+          <p className="mt-1.5 text-sm text-[var(--color-muted)]">
+            View your saved enquiries and confirmed trip details. Signing in is not required to browse packages.
+          </p>
+
+          {signedIn ? (
+            <div className="mt-6 rounded-[var(--radius-control)] border border-[#BBD6C3] bg-[#E8F3EB] p-4 text-sm text-[#1E5631]">
+              <p className="font-medium">You are signed in.</p>
+              <Link href="/account" className="mt-2 inline-block font-medium underline">
+                Go to your customer area
+              </Link>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+              {authError && <ErrorState title="Sign-in notice" description={authError} />}
+
+              <FormField
+                id="signin-email"
+                label="Email address"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                error={errors.email}
+                placeholder="you@example.com"
+              />
+              <FormField
+                id="signin-password"
+                label="Password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                error={errors.password}
+              />
+
+              <div className="flex items-center justify-between text-xs">
+                <Link
+                  href="/auth/forgot-password"
+                  className="font-medium text-[var(--color-primary)] hover:underline"
+                >
+                  Forgot password?
+                </Link>
+                {!isFirebaseConfigured() && (
+                  <Link href="/account" className="text-[var(--color-muted)] underline">
+                    Preview customer area
+                  </Link>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-primary)] px-4 py-2.5 text-[15px] font-medium text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+              >
+                {submitting ? "Signing in..." : "Sign in"}
+              </button>
+            </form>
+          )}
+
+          <p className="mt-6 border-t border-[var(--color-border)] pt-4 text-center text-sm text-[var(--color-muted)]">
+            New to Black List Travel Hub?{" "}
+            <Link href="/auth/sign-up" className="font-medium text-[var(--color-primary)] hover:underline">
+              Create an account
+            </Link>
+          </p>
+        </div>
+      </main>
+
+      <SiteFooter />
+    </div>
+  );
+}

@@ -1,0 +1,179 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { FormField } from "@/components/FormField";
+import { WhatsAppEnquiryButton } from "@/components/WhatsAppEnquiryButton";
+import { AGENCY_INFO } from "@/data/travel";
+import { getFirestoreDb } from "@/lib/firebase";
+
+export default function ContactPage() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [message, setMessage] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (submitting) return;
+
+    const nextErrors: Record<string, string> = {};
+    if (!name.trim()) nextErrors.name = "Please enter your name.";
+    if (!email.trim() && !phone.trim()) {
+      nextErrors.phone = "Please provide either a phone number or email address.";
+    }
+    if (!message.trim()) nextErrors.message = "Please share a short note about your trip.";
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+
+    setErrors({});
+    setSubmitting(true);
+
+    try {
+      const db = getFirestoreDb();
+      if (db) {
+        await addDoc(collection(db, "enquiries"), {
+          packageName: "General Trip Enquiry",
+          customerName: name.trim(),
+          customerEmail: email.trim(),
+          customerPhone: phone.trim(),
+          notes: message.trim(),
+          status: "New",
+          createdAt: serverTimestamp(),
+        });
+      }
+      setSubmitted(true);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <SiteHeader />
+
+      <main className="mx-auto w-full max-w-[var(--content-width)] flex-1 px-5 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div className="max-w-2xl">
+          <p className="text-xs font-medium uppercase tracking-[0.14em] text-[var(--color-primary)]">
+            Contact
+          </p>
+          <h1 className="mt-2 text-[34px] leading-tight text-[var(--color-text)] md:text-[44px]">
+            Talk to our travel team
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-[var(--color-muted)]">
+            Reach out on WhatsApp for quick trip discussions, or send us a message below. {AGENCY_INFO.responseNote}
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-8 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-5">
+            <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+              <h2 className="text-2xl text-[var(--color-text)]">Direct WhatsApp</h2>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">
+                The fastest way to discuss destinations, dates, or package customisations.
+              </p>
+              <div className="mt-5">
+                <WhatsAppEnquiryButton label="Open WhatsApp Chat" className="w-full" />
+              </div>
+            </div>
+
+            <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+              <h2 className="text-2xl text-[var(--color-text)]">Agency details</h2>
+              <dl className="mt-4 space-y-3 text-sm">
+                <div>
+                  <dt className="font-medium text-[var(--color-text)]">Phone</dt>
+                  <dd className="text-[var(--color-muted)]">{AGENCY_INFO.phone}</dd>
+                </div>
+                <div>
+                  <dt className="font-medium text-[var(--color-text)]">Email</dt>
+                  <dd className="text-[var(--color-muted)]">{AGENCY_INFO.email}</dd>
+                </div>
+                <div>
+                  <dt className="font-medium text-[var(--color-text)]">Office</dt>
+                  <dd className="text-[var(--color-muted)]">{AGENCY_INFO.address}</dd>
+                </div>
+                <div>
+                  <dt className="font-medium text-[var(--color-text)]">Hours</dt>
+                  <dd className="text-[var(--color-muted)]">{AGENCY_INFO.officeHours}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-8">
+              <h2 className="text-2xl text-[var(--color-text)]">Send an enquiry</h2>
+
+              {submitted ? (
+                <div className="mt-5 rounded-[var(--radius-control)] border border-[#BBD6C3] bg-[#E8F3EB] p-5 text-sm text-[#1E5631]">
+                  <p className="font-medium">Thank you, {name}.</p>
+                  <p className="mt-1">
+                    Your enquiry has been received. Our team will respond during office hours ({AGENCY_INFO.officeHours}).
+                  </p>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
+                  <FormField
+                    id="contact-name"
+                    label="Full name"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    error={errors.name}
+                    placeholder="Your name"
+                  />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <FormField
+                      id="contact-email"
+                      label="Email address"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                    />
+                    <FormField
+                      id="contact-phone"
+                      label="Phone / WhatsApp number"
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      error={errors.phone}
+                      placeholder="+91 98..."
+                    />
+                  </div>
+                  <FormField
+                    id="contact-message"
+                    as="textarea"
+                    label="Trip details or questions"
+                    required
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    error={errors.message}
+                    placeholder="Where would you like to go, approximate dates, and number of travellers?"
+                  />
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-primary)] px-6 py-2.5 text-[15px] font-medium text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+                  >
+                    {submitting ? "Sending..." : "Send enquiry"}
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <SiteFooter />
+    </div>
+  );
+}
