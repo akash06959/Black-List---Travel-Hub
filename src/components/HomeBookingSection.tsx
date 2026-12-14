@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { AGENCY_INFO, PUBLIC_PACKAGES } from "@/data/travel";
-import { db } from "@/lib/firebase";
+import { getFirestoreDb } from "@/lib/firebase";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export function HomeBookingSection() {
@@ -31,6 +31,7 @@ export function HomeBookingSection() {
 
     setSubmitting(true);
     try {
+      const db = getFirestoreDb();
       if (db) {
         await addDoc(collection(db, "enquiries"), {
           customerName: name.trim(),
