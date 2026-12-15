@@ -20,7 +20,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-[var(--radius-control)] border px-2.5 py-0.5 text-xs font-medium ${style}`}
+      className={`inline-flex items-center rounded-[var(--radius-control)] border px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] ${style}`}
     >
       {status}
     </span>

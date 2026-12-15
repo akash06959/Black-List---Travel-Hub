@@ -1,4 +1,4 @@
-import { PrimaryButton } from "./Buttons";
+import { PrimaryButton, SecondaryButton } from "./Buttons";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 interface WhatsAppEnquiryButtonProps {
@@ -6,6 +6,7 @@ interface WhatsAppEnquiryButtonProps {
   customNote?: string;
   label?: string;
   className?: string;
+  variant?: "primary" | "secondary";
 }
 
 export function WhatsAppEnquiryButton({
@@ -13,12 +14,14 @@ export function WhatsAppEnquiryButton({
   customNote,
   label = "Enquire on WhatsApp",
   className = "",
+  variant = "primary",
 }: WhatsAppEnquiryButtonProps) {
   const url = buildWhatsAppUrl(packageName, customNote);
+  const Button = variant === "secondary" ? SecondaryButton : PrimaryButton;
 
   return (
-    <PrimaryButton href={url} external className={className}>
+    <Button href={url} external className={className}>
       {label}
-    </PrimaryButton>
+    </Button>
   );
 }

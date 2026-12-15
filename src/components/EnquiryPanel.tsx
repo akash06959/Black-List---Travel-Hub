@@ -87,14 +87,17 @@ export function EnquiryPanel({
     .join(" | ");
 
   return (
-    <aside className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
-      <p className="text-xs font-medium uppercase tracking-[0.12em] text-[var(--color-primary)]">
-        {duration}
-      </p>
-      <h2 className="mt-1 text-2xl text-[var(--color-text)]">{packageName}</h2>
+    <aside className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-7 md:p-8">
+      <div className="flex items-center gap-3">
+        <span aria-hidden="true" className="h-px w-6 bg-[var(--color-accent)]" />
+        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--color-accent)]">
+          {duration}
+        </p>
+      </div>
+      <h2 className="mt-3 text-[26px] font-normal leading-[1.15] text-[var(--color-text)]">{packageName}</h2>
       <div className="mt-4 border-y border-[var(--color-border)] py-4">
-        <p className="text-2xl font-semibold text-[var(--color-text)]">{priceDisplay}</p>
-        <p className="mt-1 text-xs leading-relaxed text-[var(--color-muted)]">{priceCondition}</p>
+        <p className="font-[family-name:var(--font-serif)] text-[28px] leading-none text-[var(--color-text)]">{priceDisplay}</p>
+        <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-muted)]">{priceCondition}</p>
       </div>
 
       <div className="mt-5 space-y-3">
@@ -117,9 +120,9 @@ export function EnquiryPanel({
       </div>
 
       {showForm && (
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4 border-t border-[var(--color-border)] pt-5" noValidate>
+        <form onSubmit={handleSubmit} className="mt-8 space-y-5 border-t border-[var(--color-border)] pt-6" noValidate>
           {submitted ? (
-            <div className="rounded-[var(--radius-control)] border border-[var(--color-success-border)] bg-[var(--color-success-bg)] p-4 text-sm text-[var(--color-success)]">
+            <div className="rounded-[var(--radius-control)] border border-[var(--color-success-border)] bg-[var(--color-success-bg)] p-5 text-sm text-[var(--color-success)]">
               <p className="font-medium">Enquiry details recorded.</p>
               <p className="mt-1">
                 Our team will review your request for {packageName}. For a faster reply, you can also{" "}
@@ -210,7 +213,7 @@ export function EnquiryPanel({
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-primary)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-primary)] bg-[var(--color-primary)] px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:border-[var(--color-primary-hover)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
               >
                 {submitting ? "Saving enquiry..." : "Submit enquiry"}
               </button>

@@ -77,16 +77,16 @@ export function PackagesBrowser({
     selectedBudget !== "all";
 
   const filterControls = (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       <div>
-        <label htmlFor="filter-destination" className="block text-xs font-medium uppercase tracking-[0.1em] text-[var(--color-muted)]">
+        <label htmlFor="filter-destination" className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
           Destination
         </label>
         <select
           id="filter-destination"
           value={selectedDestination}
           onChange={(e) => setSelectedDestination(e.target.value)}
-          className="mt-1.5 min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-text)]"
+          className="mt-2 min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-text)] transition-colors focus:border-[var(--color-accent)] focus:outline-none"
         >
           <option value="all">All destinations</option>
           {destinations.map((dest) => (
@@ -98,14 +98,14 @@ export function PackagesBrowser({
       </div>
 
       <div>
-        <label htmlFor="filter-style" className="block text-xs font-medium uppercase tracking-[0.1em] text-[var(--color-muted)]">
+        <label htmlFor="filter-style" className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
           Travel type
         </label>
         <select
           id="filter-style"
           value={selectedStyle}
           onChange={(e) => setSelectedStyle(e.target.value)}
-          className="mt-1.5 min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-text)]"
+          className="mt-2 min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-text)] transition-colors focus:border-[var(--color-accent)] focus:outline-none"
         >
           <option value="all">All travel styles</option>
           {travelStyles.map((style) => (
@@ -117,14 +117,14 @@ export function PackagesBrowser({
       </div>
 
       <div>
-        <label htmlFor="filter-duration" className="block text-xs font-medium uppercase tracking-[0.1em] text-[var(--color-muted)]">
+        <label htmlFor="filter-duration" className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
           Duration
         </label>
         <select
           id="filter-duration"
           value={selectedDuration}
           onChange={(e) => setSelectedDuration(e.target.value)}
-          className="mt-1.5 min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-text)]"
+          className="mt-2 min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-text)] transition-colors focus:border-[var(--color-accent)] focus:outline-none"
         >
           <option value="all">Any duration</option>
           <option value="short">Up to 4 days</option>
@@ -134,14 +134,14 @@ export function PackagesBrowser({
       </div>
 
       <div>
-        <label htmlFor="filter-budget" className="block text-xs font-medium uppercase tracking-[0.1em] text-[var(--color-muted)]">
+        <label htmlFor="filter-budget" className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
           Starting budget
         </label>
         <select
           id="filter-budget"
           value={selectedBudget}
           onChange={(e) => setSelectedBudget(e.target.value)}
-          className="mt-1.5 min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-text)]"
+          className="mt-2 min-h-[44px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-text)] transition-colors focus:border-[var(--color-accent)] focus:outline-none"
         >
           <option value="all">Any budget</option>
           <option value="under25">Under ₹25,000</option>
@@ -155,13 +155,12 @@ export function PackagesBrowser({
   return (
     <div>
       {/* Mobile filter toggle */}
-      <div className="mb-4 flex items-center justify-between md:hidden">
-        <p className="text-sm text-[var(--color-muted)]">
+      <div className="mb-6 flex items-center justify-between md:hidden">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
           Showing {filtered.length} {filtered.length === 1 ? "package" : "packages"}
         </p>
         <SecondaryButton
           type="button"
-          className="px-4 py-2 text-sm"
           onClick={() => setMobileFiltersOpen((prev) => !prev)}
         >
           {mobileFiltersOpen ? "Hide filters" : "Filter packages"}
@@ -171,18 +170,24 @@ export function PackagesBrowser({
       <div
         className={`${
           mobileFiltersOpen ? "block" : "hidden"
-        } mb-8 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 md:block`}
+        } mb-12 border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:block md:p-8`}
       >
+        <div className="mb-6 hidden items-center gap-3 md:flex">
+          <span aria-hidden="true" className="h-px w-6 bg-[var(--color-accent)]" />
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--color-accent)]">
+            Refine your search
+          </p>
+        </div>
         {filterControls}
         {hasActiveFilters && (
-          <div className="mt-4 flex items-center justify-between border-t border-[var(--color-border)] pt-3">
-            <p className="text-xs text-[var(--color-muted)]">
-              Showing {filtered.length} matching {filtered.length === 1 ? "package" : "packages"}
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-5">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
+              {filtered.length} matching {filtered.length === 1 ? "package" : "packages"}
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="text-xs font-medium text-[var(--color-primary)] hover:underline"
+              className="editorial-link text-[var(--color-accent)] transition-colors hover:text-[var(--color-text)]"
             >
               Reset all filters
             </button>

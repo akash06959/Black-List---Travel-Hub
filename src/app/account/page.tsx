@@ -49,12 +49,15 @@ export default function AccountPage() {
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-[var(--content-width)] flex-1 px-5 py-12 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 border-b border-[var(--color-border)] pb-6 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-5 border-b border-[var(--color-border)] pb-8 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-medium uppercase tracking-[0.14em] text-[var(--color-primary)]">
-              Customer Area
-            </p>
-            <h1 className="mt-1 text-[32px] text-[var(--color-text)]">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="h-px w-8 bg-[var(--color-accent)]" />
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--color-accent)]">
+                Customer Area
+              </p>
+            </div>
+            <h1 className="mt-3 text-[34px] font-normal leading-[1.1] text-[var(--color-text)] md:text-[42px]">
               {user?.displayName ? `Welcome, ${user.displayName}` : "Your Enquiries & Trips"}
             </h1>
           </div>
@@ -87,7 +90,7 @@ export default function AccountPage() {
               action={
                 <Link
                   href="/auth/sign-in"
-                  className="inline-flex min-h-[44px] items-center rounded-[var(--radius-control)] bg-[var(--color-primary)] px-5 py-2.5 text-sm font-medium text-white hover:bg-[var(--color-primary-hover)]"
+                  className="inline-flex min-h-[46px] items-center rounded-[var(--radius-control)] bg-[var(--color-primary)] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:bg-[var(--color-primary-hover)]"
                 >
                   Sign in
                 </Link>
@@ -95,9 +98,9 @@ export default function AccountPage() {
             />
           </div>
         ) : (
-          <div className="mt-8 grid gap-8 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-7">
-              <section className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+          <div className="mt-10 grid gap-10 lg:grid-cols-12">
+            <div className="space-y-8 lg:col-span-7">
+              <section className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8">
                 <h2 className="text-2xl text-[var(--color-text)]">Enquiry history</h2>
                 <div className="mt-4 divide-y divide-[var(--color-border)]">
                   {SAMPLE_ENQUIRIES.map((enq) => {
@@ -124,7 +127,7 @@ export default function AccountPage() {
                 </div>
               </section>
 
-              <section className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+              <section className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8">
                 <h2 className="text-2xl text-[var(--color-text)]">Confirmed trips</h2>
                 <div className="mt-4 space-y-4">
                   {SAMPLE_BOOKINGS.slice(0, 1).map((booking) => (
@@ -159,7 +162,7 @@ export default function AccountPage() {
             </div>
 
             <div className="space-y-6 lg:col-span-5">
-              <section className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+              <section className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8">
                 <h2 className="text-2xl text-[var(--color-text)]">Profile</h2>
                 <dl className="mt-4 space-y-2.5 text-sm">
                   <div>
@@ -182,7 +185,7 @@ export default function AccountPage() {
               </section>
 
               {selectedEnquiry && (
-                <section className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+                <section className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8">
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="text-2xl text-[var(--color-text)]">Enquiry details</h2>
                     <StatusBadge status={selectedEnquiry.status} />

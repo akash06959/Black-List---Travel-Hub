@@ -84,10 +84,16 @@ export interface BookingRecord {
 export interface VehicleOption {
   id: string;
   name: string;
+  modelName: string;
   capacity: string;
+  exteriorColor: string;
+  colorSwatch: string;
   climate: string;
   seating: string;
+  luggage: string;
   bestFor: string;
+  image: string;
+  imageAlt: string;
 }
 
 export const AGENCY_INFO = {
@@ -105,34 +111,58 @@ export const FLEET_VEHICLES: VehicleOption[] = [
   {
     id: "traveller",
     name: "Traveller",
+    modelName: "Force Traveller 4020",
     capacity: "17 seats",
+    exteriorColor: "Classic White",
+    colorSwatch: "#F3F2EE",
     climate: "AC / Non-AC",
     seating: "Pushback seats",
+    luggage: "Roof luggage carrier",
     bestFor: "Group tours, extended families, and multi-day Kerala circuits.",
+    image: "/images/vehicles/traveller.jpg",
+    imageAlt: "Classic white 17-seater Force Traveller on a misty Munnar tea plantation road",
   },
   {
     id: "urbania",
     name: "Urbania",
+    modelName: "Force Urbania Luxury",
     capacity: "17 seats",
-    climate: "AC",
-    seating: "Pushback seats",
+    exteriorColor: "Pearl White",
+    colorSwatch: "#E8E6E1",
+    climate: "Dual roof AC",
+    seating: "Reclining captain seats",
+    luggage: "Dedicated rear boot & USB ports",
     bestFor: "Executive group travel with extra legroom and quiet cabin comfort.",
+    image: "/images/vehicles/urbania.jpg",
+    imageAlt: "Pearl white 17-seater Force Urbania van beside palm-lined Kerala backwaters",
   },
   {
     id: "seven-seater",
     name: "7-Seater SUV",
+    modelName: "Toyota Innova Crysta",
     capacity: "7 seats",
-    climate: "AC",
-    seating: "Spacious luggage bay",
+    exteriorColor: "Avant-Garde Bronze",
+    colorSwatch: "#6E5744",
+    climate: "Dual-zone AC",
+    seating: "Captain / bench seating",
+    luggage: "4-suitcase boot space",
     bestFor: "Family holidays and hill-station drives through Munnar and Wayanad.",
+    image: "/images/vehicles/suv.jpg",
+    imageAlt: "Bronze metallic Toyota Innova Crysta 7-seater on a green road in Wayanad, Kerala",
   },
   {
     id: "five-seater",
     name: "5-Seater Sedan",
+    modelName: "Honda City / Swift Dzire",
     capacity: "5 seats",
-    climate: "AC",
-    seating: "Airport pickup & drop",
+    exteriorColor: "Slate Blue",
+    colorSwatch: "#2F455C",
+    climate: "Climate-control AC",
+    seating: "Comfortable rear legroom",
+    luggage: "3-suitcase boot space",
     bestFor: "Couples, solo travellers, and point-to-point airport transfers.",
+    image: "/images/vehicles/sedan.jpg",
+    imageAlt: "Slate blue 5-seater touring sedan along a palm-lined coastal road in Kerala",
   },
 ];
 
@@ -189,8 +219,8 @@ export const DESTINATIONS: Destination[] = [
     description:
       "Move between Fort Kochi’s old-world lanes, Munnar’s elevated plantations, Thekkady’s spice country, and a private Alleppey houseboat.",
     bestTimeToVisit: "September to March for clear coastal weather and cool hill stations.",
-    image: "/images/destinations/kerala-backwaters.jpg",
-    imageAlt: "Calm Kerala backwaters framed by coconut palms",
+    image: "/images/destinations/kerala-hero.jpg",
+    imageAlt: "Wooden canoes along a palm-lined Kerala backwater canal in warm afternoon light",
     highlights: ["Fort Kochi & Mararikulam", "Munnar & Wayanad", "Private Alleppey Houseboat"],
   },
   {
@@ -201,8 +231,8 @@ export const DESTINATIONS: Destination[] = [
     description:
       "Explore Dravidian temple cities, Chettinad’s heritage mansions, Mahabalipuram’s stone coast, and the quiet roads of Ooty and Kodaikanal.",
     bestTimeToVisit: "October to March for temples and cultural circuits; April to June for hill stations.",
-    image: "/images/destinations/rajasthan-fort.jpg",
-    imageAlt: "Historic carved stone architecture in southern India",
+    image: "/images/destinations/tamil-nadu-temple.jpg",
+    imageAlt: "Carved Dravidian stone temple colonnade in Tamil Nadu at golden hour",
     highlights: ["Madurai & Chettinad", "Mahabalipuram Coast", "Ooty & Kodaikanal"],
   },
 ];
@@ -306,8 +336,8 @@ export const PACKAGES: TravelPackage[] = [
     priceCondition: "Per person on twin-sharing basis (meals cooked on board)",
     travelStyle: "Honeymoon",
     featured: true,
-    coverImage: "/images/gallery/kerala-boat.jpg",
-    coverImageAlt: "Private wooden houseboat gliding through Alleppey backwaters",
+    coverImage: "/images/destinations/kerala-backwaters.jpg",
+    coverImageAlt: "Private wooden houseboat gliding through golden-hour Alleppey backwaters",
     gallery: [
       {
         src: "/images/gallery/kerala-boat.jpg",
@@ -430,8 +460,8 @@ export const PACKAGES: TravelPackage[] = [
     priceCondition: "Per person on twin-sharing basis",
     travelStyle: "Adventure",
     featured: true,
-    coverImage: "/images/packages/kerala-cover.jpg",
-    coverImageAlt: "Lush forest hills and backwater landscape in Kerala",
+    coverImage: "/images/packages/thekkady-wildlife.jpg",
+    coverImageAlt: "Misty Periyar lake and tropical forest sanctuary in Thekkady",
     gallery: [
       {
         src: "/images/gallery/kerala-tea.jpg",
@@ -483,8 +513,8 @@ export const PACKAGES: TravelPackage[] = [
     priceCondition: "Per person on twin-sharing basis",
     travelStyle: "Family trips",
     featured: false,
-    coverImage: "/images/destinations/kerala-backwaters.jpg",
-    coverImageAlt: "Warm coastal sunset along Kerala shoreline",
+    coverImage: "/images/packages/varkala-beaches.jpg",
+    coverImageAlt: "Palm-lined red laterite cliffs overlooking Varkala beach at golden hour",
     gallery: [
       {
         src: "/images/gallery/kerala-boat.jpg",
@@ -546,8 +576,8 @@ export const PACKAGES: TravelPackage[] = [
     priceCondition: "Per person on twin-sharing basis",
     travelStyle: "Weekend getaways",
     featured: false,
-    coverImage: "/images/packages/kerala-cover.jpg",
-    coverImageAlt: "Heritage coastal atmosphere in Fort Kochi",
+    coverImage: "/images/packages/kochi-heritage.jpg",
+    coverImageAlt: "Fort Kochi heritage lane and Chinese fishing nets at sunset",
     gallery: [
       {
         src: "/images/gallery/kerala-boat.jpg",
@@ -593,8 +623,8 @@ export const PACKAGES: TravelPackage[] = [
     priceCondition: "Per person on twin-sharing basis",
     travelStyle: "Group tours",
     featured: false,
-    coverImage: "/images/gallery/kerala-tea.jpg",
-    coverImageAlt: "Green hills and forest canopy in Wayanad",
+    coverImage: "/images/packages/wayanad-forest.jpg",
+    coverImageAlt: "Misty emerald rainforest hills and stream in Wayanad at dawn",
     gallery: [
       {
         src: "/images/packages/munnar-weekend.jpg",
@@ -796,9 +826,7 @@ export const PACKAGES: TravelPackage[] = [
   },
 ];
 
-export const PUBLIC_PACKAGES: TravelPackage[] = PACKAGES.filter(
-  (pkg) => pkg.destinationSlug === "kerala"
-);
+export const PUBLIC_PACKAGES: TravelPackage[] = PACKAGES;
 
 export const SAMPLE_ENQUIRIES: EnquiryRecord[] = [
   {

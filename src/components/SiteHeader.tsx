@@ -33,33 +33,33 @@ export function SiteHeader({ overlay = false }: SiteHeaderProps) {
   const isTransparent = overlay && !scrolled && !menuOpen;
 
   const headerClass = overlay
-    ? `fixed top-0 left-0 right-0 z-40 transition-colors duration-300 ${
+    ? `fixed top-0 left-0 right-0 z-40 transition-colors duration-500 ${
         isTransparent
-          ? "bg-gradient-to-b from-black/35 to-transparent text-white"
-          : "border-b border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
+          ? "bg-gradient-to-b from-black/45 via-black/10 to-transparent text-white"
+          : "border-b border-[var(--color-border)] bg-[var(--color-background)]/95 text-[var(--color-text)] backdrop-blur-md"
       }`
-    : "border-b border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]";
+    : "border-b border-[var(--color-border)] bg-[var(--color-background)]/95 text-[var(--color-text)] backdrop-blur-md";
 
   return (
     <header className={headerClass}>
-      <div className="mx-auto flex h-18 w-full max-w-[var(--content-width)] items-center justify-between px-5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-20 w-full max-w-[var(--content-width)] items-center justify-between px-5 sm:px-6 md:grid md:grid-cols-3 lg:px-8">
         <Link
           href="/"
-          className={`flex items-center gap-2.5 ${
+          className={`flex items-center gap-3 md:justify-self-start ${
             isTransparent ? "text-white" : "text-[var(--color-text)]"
           }`}
           onClick={() => setMenuOpen(false)}
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-primary)] font-[family-name:var(--font-serif)] text-xl italic text-white">
+          <span className="flex h-10 w-10 items-center justify-center border border-[var(--color-accent-soft)] bg-[var(--color-primary)] font-[family-name:var(--font-serif)] text-xl italic leading-none text-[var(--color-accent-soft)]">
             BL
           </span>
           <span className="flex flex-col leading-none">
-            <span className="font-[family-name:var(--font-serif)] text-lg tracking-tight">
+            <span className="font-[family-name:var(--font-serif)] text-[22px] font-medium tracking-[-0.01em]">
               Black List
             </span>
             <span
-              className={`text-xs uppercase tracking-[0.14em] ${
-                isTransparent ? "text-white/80" : "text-[var(--color-muted)]"
+              className={`mt-1 text-[9px] uppercase tracking-[0.3em] ${
+                isTransparent ? "text-white/75" : "text-[var(--color-muted)]"
               }`}
             >
               Travel Hub
@@ -67,44 +67,59 @@ export function SiteHeader({ overlay = false }: SiteHeaderProps) {
           </span>
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-8 md:flex md:justify-self-center">
           {NAV_LINKS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={`text-[15px] font-medium transition-colors ${
+              className={`group relative py-2 text-[11px] font-medium uppercase tracking-[0.18em] transition-colors ${
                 isTransparent
-                  ? "text-white/95 hover:text-white"
-                  : "text-[var(--color-text)] hover:text-[var(--color-primary)]"
+                  ? "text-white/85 hover:text-white"
+                  : "text-[var(--color-text)] hover:text-[var(--color-accent)]"
               }`}
             >
               {item.label}
+              <span
+                aria-hidden="true"
+                className={`absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 transition-transform duration-300 group-hover:scale-x-100 ${
+                  isTransparent ? "bg-white" : "bg-[var(--color-accent)]"
+                }`}
+              />
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-4 md:flex">
+        <div className="hidden items-center gap-6 md:flex md:justify-self-end">
           <Link
             href="/auth/sign-in"
-            className={`text-sm font-medium transition-colors ${
+            className={`text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
               isTransparent
-                ? "text-white/90 hover:text-white"
-                : "text-[var(--color-muted)] hover:text-[var(--color-text)]"
+                ? "text-white/75 hover:text-white"
+                : "text-[var(--color-muted)] hover:text-[var(--color-accent)]"
             }`}
           >
             Sign in
           </Link>
-          <PrimaryButton href="/contact" className="px-4 py-2 text-sm">
-            Talk to us
-          </PrimaryButton>
+          {isTransparent ? (
+            <Link
+              href="/contact"
+              className="inline-flex min-h-[46px] items-center justify-center border border-white/60 px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:border-white hover:bg-white hover:text-[var(--color-primary)]"
+            >
+              Talk to us
+            </Link>
+          ) : (
+            <PrimaryButton href="/contact" className="border-[var(--color-accent-soft)]">
+              Talk to us
+            </PrimaryButton>
+          )}
         </div>
 
         <button
           type="button"
-          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--radius-control)] border px-3 text-sm font-medium md:hidden ${
+          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--radius-control)] border px-3 text-[10px] font-semibold uppercase tracking-[0.18em] md:hidden ${
             isTransparent
               ? "border-white/40 bg-black/25 text-white"
-              : "border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text)]"
+              : "border-[var(--color-border)] bg-transparent text-[var(--color-text)]"
           }`}
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
@@ -118,14 +133,14 @@ export function SiteHeader({ overlay = false }: SiteHeaderProps) {
       {menuOpen && (
         <div
           id="mobile-menu"
-          className="border-t border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 text-[var(--color-text)] md:hidden"
+          className="border-t border-[var(--color-border)] bg-[var(--color-background)] px-5 pb-6 pt-4 text-[var(--color-text)] md:hidden"
         >
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+          <nav aria-label="Mobile navigation" className="flex flex-col">
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex min-h-[44px] items-center rounded-[var(--radius-control)] px-3 text-base font-medium text-[var(--color-text)] hover:bg-[var(--color-soft-accent)]"
+                className="flex min-h-[52px] items-center border-b border-[var(--color-border)] font-[family-name:var(--font-serif)] text-[24px] font-normal text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)]"
                 onClick={() => setMenuOpen(false)}
               >
                 {item.label}
@@ -133,13 +148,13 @@ export function SiteHeader({ overlay = false }: SiteHeaderProps) {
             ))}
             <Link
               href="/auth/sign-in"
-              className="flex min-h-[44px] items-center rounded-[var(--radius-control)] px-3 text-base font-medium text-[var(--color-muted)] hover:bg-[var(--color-soft-accent)]"
+              className="flex min-h-[52px] items-center font-[family-name:var(--font-serif)] text-[24px] font-normal text-[var(--color-muted)] transition-colors hover:text-[var(--color-accent)]"
               onClick={() => setMenuOpen(false)}
             >
               Sign in / My Enquiries
             </Link>
           </nav>
-          <div className="mt-3 border-t border-[var(--color-border)] pt-3">
+          <div className="mt-5">
             <PrimaryButton
               href="/contact"
               className="w-full"

@@ -26,16 +26,20 @@ type SelectFieldProps = FormFieldBaseProps &
 export type FormFieldProps = InputFieldProps | TextareaFieldProps | SelectFieldProps;
 
 const controlClasses =
-  "w-full min-h-[44px] rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2.5 text-[15px] text-[var(--color-text)] transition-colors focus:border-[var(--color-primary)]";
+  "w-full min-h-[46px] rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2.5 text-[15px] text-[var(--color-text)] transition-colors duration-200 placeholder:text-[var(--color-placeholder)] hover:border-[var(--color-accent-soft)] focus:border-[var(--color-accent)]";
 
 export function FormField(props: FormFieldProps) {
   const { id, label, error, helperText } = props;
   const describedBy = error ? `${id}-error` : helperText ? `${id}-helper` : undefined;
 
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-[var(--color-text)]">
+    <div className="space-y-2">
+      <label
+        htmlFor={id}
+        className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]"
+      >
         {label}
+        {props.required && <span aria-hidden="true" className="ml-1 text-[var(--color-accent)]">*</span>}
       </label>
 
       {props.as === "textarea" ? (

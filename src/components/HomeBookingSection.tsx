@@ -57,48 +57,52 @@ export function HomeBookingSection() {
 
   return (
     <section id="book-a-tour" className="bg-[var(--color-background)]">
-      <div className="mx-auto max-w-[var(--content-width)] px-5 py-14 sm:px-6 md:py-20 lg:px-8">
-        <div className="grid gap-10 rounded-[var(--radius-card)] bg-[var(--color-primary)] p-7 text-white sm:p-10 lg:grid-cols-12 lg:items-start lg:p-14">
+      <div className="mx-auto max-w-[var(--content-width)] px-5 py-16 sm:px-6 md:py-28 lg:px-8">
+        <div className="relative overflow-hidden border border-white/10 bg-[var(--color-primary)] p-8 text-white sm:p-12 lg:grid lg:grid-cols-12 lg:items-start lg:gap-12 lg:p-16">
           <div className="lg:col-span-5">
-            <p className="text-xs font-medium uppercase tracking-[0.14em] text-[var(--color-on-primary-muted)]">
-              Book your trip
-            </p>
-            <h2 className="mt-2.5 text-[28px] leading-tight text-white md:text-[38px]">
+            <div className="mb-5 flex items-center gap-3">
+              <span aria-hidden="true" className="h-px w-8 bg-[var(--color-accent-soft)]" />
+              <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[var(--color-accent-soft)]">
+                Book your trip
+              </p>
+            </div>
+            <h2 className="text-[34px] font-normal leading-[1.05] text-white md:text-[46px]">
               Send a booking request
             </h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-on-primary-body)] md:text-base">
+            <p className="mt-4 text-[15px] leading-[1.75] text-[var(--color-on-primary-body)] md:text-base">
               Choose a tour, share your travel date and group size, and we will confirm availability and vehicle options with you.
             </p>
 
-            <div className="mt-6 space-y-2 border-t border-white/15 pt-5 text-sm text-[var(--color-on-primary-body)]">
+            <div className="mt-8 space-y-4 border-t border-white/10 pt-7 text-sm text-[var(--color-on-primary-body)]">
               <p>
-                <span className="text-white/70">Call / WhatsApp:</span>{" "}
-                <a href={`tel:${AGENCY_INFO.phone.replace(/\s+/g, "")}`} className="font-medium text-white hover:underline">
+                <span className="text-white/55">Call / WhatsApp</span>
+                <br />
+                <a href={`tel:${AGENCY_INFO.phone.replace(/\s+/g, "")}`} className="mt-1 inline-block font-[family-name:var(--font-serif)] text-xl text-white hover:text-[var(--color-accent-soft)]">
                   {AGENCY_INFO.phone}
                 </a>
               </p>
               <p className="text-xs text-[var(--color-on-primary-muted)]">{AGENCY_INFO.responseNote}</p>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href={buildWhatsAppUrl(chosenPkg?.name, message)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-control)] bg-white px-5 py-2 text-sm font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary-tint-hover)]"
+                className="inline-flex min-h-[46px] items-center justify-center border border-white bg-white px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-primary)] transition-colors duration-300 hover:border-[var(--color-accent-soft)] hover:bg-[var(--color-accent-soft)]"
               >
                 Chat on WhatsApp
               </a>
               <a
                 href={`tel:${AGENCY_INFO.phone.replace(/\s+/g, "")}`}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-control)] border border-white/40 px-4 py-2 text-sm font-medium text-white transition-colors hover:border-white hover:bg-white/10"
+                className="inline-flex min-h-[46px] items-center justify-center border border-white/35 px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:border-white hover:bg-white/10"
               >
-                Call {AGENCY_INFO.phone}
+                Call us
               </a>
             </div>
           </div>
 
-          <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-[var(--color-text)] sm:p-7 lg:col-span-7">
+          <div className="mt-12 border border-[var(--color-border)] bg-[var(--color-surface)] p-7 text-[var(--color-text)] shadow-[var(--shadow-card)] sm:p-10 lg:col-span-7 lg:mt-0">
             {submitted ? (
               <div className="space-y-4">
                 <div className="rounded-[var(--radius-control)] border border-[var(--color-success-border)] bg-[var(--color-success-bg)] p-4 text-sm text-[var(--color-success)]">
@@ -123,16 +127,16 @@ export function HomeBookingSection() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                 <div>
-                  <label htmlFor="home-tour" className="block text-xs font-medium uppercase tracking-[0.08em] text-[var(--color-muted)]">
+                  <label htmlFor="home-tour" className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
                     Choose a tour
                   </label>
                   <select
                     id="home-tour"
                     value={selectedPackage}
                     onChange={(e) => setSelectedPackage(e.target.value)}
-                    className="mt-1.5 min-h-[42px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text)]"
+                    className="mt-2 min-h-[46px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-background)] px-3.5 text-sm text-[var(--color-text)] transition-colors duration-200 placeholder:text-[var(--color-placeholder)] hover:border-[var(--color-accent-soft)] focus:border-[var(--color-accent)] focus:outline-none"
                   >
                     {PUBLIC_PACKAGES.map((pkg) => (
                       <option key={pkg.slug} value={pkg.slug}>
@@ -143,9 +147,9 @@ export function HomeBookingSection() {
                   </select>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="home-name" className="block text-xs font-medium uppercase tracking-[0.08em] text-[var(--color-muted)]">
+                    <label htmlFor="home-name" className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
                       Full name *
                     </label>
                     <input
@@ -155,11 +159,11 @@ export function HomeBookingSection() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Your name"
-                      className="mt-1.5 min-h-[42px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text)]"
+                      className="mt-2 min-h-[46px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-background)] px-3.5 text-sm text-[var(--color-text)] transition-colors duration-200 placeholder:text-[var(--color-placeholder)] hover:border-[var(--color-accent-soft)] focus:border-[var(--color-accent)] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label htmlFor="home-phone" className="block text-xs font-medium uppercase tracking-[0.08em] text-[var(--color-muted)]">
+                    <label htmlFor="home-phone" className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
                       Phone / WhatsApp *
                     </label>
                     <input
@@ -169,14 +173,14 @@ export function HomeBookingSection() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 ..."
-                      className="mt-1.5 min-h-[42px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text)]"
+                      className="mt-2 min-h-[46px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-background)] px-3.5 text-sm text-[var(--color-text)] transition-colors duration-200 placeholder:text-[var(--color-placeholder)] hover:border-[var(--color-accent-soft)] focus:border-[var(--color-accent)] focus:outline-none"
                     />
                   </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid gap-5 sm:grid-cols-3">
                   <div>
-                    <label htmlFor="home-email" className="block text-xs font-medium uppercase tracking-[0.08em] text-[var(--color-muted)]">
+                    <label htmlFor="home-email" className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
                       Email
                     </label>
                     <input
@@ -185,11 +189,11 @@ export function HomeBookingSection() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="mt-1.5 min-h-[42px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text)]"
+                      className="mt-2 min-h-[46px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-background)] px-3.5 text-sm text-[var(--color-text)] transition-colors duration-200 placeholder:text-[var(--color-placeholder)] hover:border-[var(--color-accent-soft)] focus:border-[var(--color-accent)] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label htmlFor="home-date" className="block text-xs font-medium uppercase tracking-[0.08em] text-[var(--color-muted)]">
+                    <label htmlFor="home-date" className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
                       Travel date
                     </label>
                     <input
@@ -197,11 +201,11 @@ export function HomeBookingSection() {
                       type="date"
                       value={travelDate}
                       onChange={(e) => setTravelDate(e.target.value)}
-                      className="mt-1.5 min-h-[42px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text)]"
+                      className="mt-2 min-h-[46px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-background)] px-3.5 text-sm text-[var(--color-text)] transition-colors duration-200 placeholder:text-[var(--color-placeholder)] hover:border-[var(--color-accent-soft)] focus:border-[var(--color-accent)] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label htmlFor="home-travellers" className="block text-xs font-medium uppercase tracking-[0.08em] text-[var(--color-muted)]">
+                    <label htmlFor="home-travellers" className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
                       Travellers
                     </label>
                     <input
@@ -211,13 +215,13 @@ export function HomeBookingSection() {
                       max={30}
                       value={travellers}
                       onChange={(e) => setTravellers(e.target.value)}
-                      className="mt-1.5 min-h-[42px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text)]"
+                      className="mt-2 min-h-[46px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-background)] px-3.5 text-sm text-[var(--color-text)] transition-colors duration-200 placeholder:text-[var(--color-placeholder)] hover:border-[var(--color-accent-soft)] focus:border-[var(--color-accent)] focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="home-message" className="block text-xs font-medium uppercase tracking-[0.08em] text-[var(--color-muted)]">
+                  <label htmlFor="home-message" className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
                     Message (optional)
                   </label>
                   <textarea
@@ -226,7 +230,7 @@ export function HomeBookingSection() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Pickup city, vehicle preference (e.g. Traveller, Urbania), or special requests..."
-                    className="mt-1.5 w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-sm text-[var(--color-text)]"
+                    className="mt-2 w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-background)] px-3.5 py-2.5 text-sm text-[var(--color-text)] transition-colors duration-200 placeholder:text-[var(--color-placeholder)] hover:border-[var(--color-accent-soft)] focus:border-[var(--color-accent)] focus:outline-none"
                   />
                 </div>
 
@@ -239,7 +243,7 @@ export function HomeBookingSection() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-primary)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+                  className="inline-flex min-h-[50px] w-full items-center justify-center border border-[var(--color-primary)] bg-[var(--color-primary)] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:border-[var(--color-primary-hover)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
                 >
                   {submitting ? "Sending request..." : "Send booking request"}
                 </button>

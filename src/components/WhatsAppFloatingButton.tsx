@@ -15,7 +15,7 @@ export function WhatsAppFloatingButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with Black List Travel Hub on WhatsApp"
-      className="fixed bottom-5 right-5 z-40 inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-control)] border border-white/20 bg-[var(--color-primary)] text-white shadow-sm transition-colors hover:bg-[var(--color-primary-hover)]"
+      className="fixed bottom-5 right-5 z-40 inline-flex h-14 w-14 items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-accent-soft)] bg-[var(--color-primary)] text-[var(--color-accent-soft)] shadow-[var(--shadow-card)] transition-colors duration-300 hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-primary)]"
     >
       <svg
         aria-hidden="true"

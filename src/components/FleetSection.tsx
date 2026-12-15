@@ -1,58 +1,80 @@
 import { FLEET_VEHICLES } from "@/data/travel";
+import Image from "next/image";
 import { SectionHeading } from "@/components/SectionHeading";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export function FleetSection() {
   return (
     <section className="border-y border-[var(--color-border)] bg-[var(--color-section-warm)]">
-      <div className="mx-auto max-w-[var(--content-width)] px-5 py-14 sm:px-6 md:py-24 lg:px-8">
+      <div className="mx-auto max-w-[var(--content-width)] px-5 py-20 sm:px-6 md:py-32 lg:px-8">
         <SectionHeading
           eyebrow="Our vehicles"
           title="Pickup & drop available across Kerala"
-          description="From a 5-seater car to a 17-seat Traveller or Urbania, choose the vehicle that fits your group for airport pickups, drops, and multi-day trips."
+          description="From a 5-seater car to a 17-seat Traveller or Urbania, for airport transfers and multi-day routes."
         />
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-16 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
           {FLEET_VEHICLES.map((vehicle) => (
-            <div
+            <article
               key={vehicle.id}
-              className="flex h-full flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
+              className="group flex h-full flex-col overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)] transition-all duration-500 hover:-translate-y-1 hover:border-[var(--color-accent-soft)] hover:shadow-[var(--shadow-card)]"
             >
-              <div>
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-[22px] leading-snug text-[var(--color-text)]">
-                    {vehicle.name}
-                  </h3>
-                  <span className="rounded-[var(--radius-control)] border border-[var(--color-badge-new-border)] bg-[var(--color-soft-accent)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-primary)]">
-                    {vehicle.capacity}
-                  </span>
-                </div>
-
-                <p className="mt-3 text-sm leading-relaxed text-[var(--color-muted)]">
-                  {vehicle.bestFor}
-                </p>
-
-                <ul className="mt-4 space-y-1.5 border-t border-[var(--color-border)] pt-4 text-xs font-medium text-[var(--color-text)]">
-                  <li className="flex items-center gap-2">
-                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--color-primary)]" />
-                    <span>{vehicle.climate}</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--color-primary)]" />
-                    <span>{vehicle.seating}</span>
-                  </li>
-                </ul>
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--color-soft-accent)]">
+                <Image
+                  src={vehicle.image}
+                  alt={vehicle.imageAlt}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.05]"
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 25vw"
+                />
               </div>
 
-              <a
-                href={buildWhatsAppUrl(undefined, `Checking availability for ${vehicle.name} (${vehicle.capacity}).`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-6 inline-flex min-h-[40px] items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-border)] px-4 py-2 text-xs font-medium text-[var(--color-primary)] transition-colors hover:border-[var(--color-primary)] hover:bg-[var(--color-section-sage)]"
-              >
-                Check availability
-              </a>
-            </div>
+              <div className="flex flex-1 flex-col justify-between p-8">
+                <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-[26px] font-normal leading-[1.1] text-[var(--color-text)]">
+                        {vehicle.name}
+                      </h3>
+                      <p className="mt-2 text-[10px] uppercase tracking-[0.16em] text-[var(--color-muted)]">
+                        {vehicle.modelName}
+                      </p>
+                    </div>
+                    <span className="shrink-0 border border-[var(--color-accent-soft)] px-2 py-1 text-[9px] font-medium uppercase tracking-[0.14em] text-[var(--color-accent)]">
+                      {vehicle.capacity}
+                    </span>
+                  </div>
+
+                  <ul className="mt-7 space-y-3 border-t border-[var(--color-border)] pt-6 text-xs text-[var(--color-text)]">
+                    <li className="flex items-center gap-3">
+                      <span aria-hidden="true" className="h-px w-3 bg-[var(--color-accent)]" />
+                      <span>{vehicle.climate}</span>
+                    </li>
+                    <li className="flex items-center gap-3">
+                      <span aria-hidden="true" className="h-px w-3 bg-[var(--color-accent)]" />
+                      <span>{vehicle.seating}</span>
+                    </li>
+                    <li className="flex items-center gap-3">
+                      <span aria-hidden="true" className="h-px w-3 bg-[var(--color-accent)]" />
+                      <span>{vehicle.luggage}</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <a
+                  href={buildWhatsAppUrl(
+                    undefined,
+                    `Checking availability for ${vehicle.name} (${vehicle.modelName}, ${vehicle.capacity}).`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="editorial-link mt-9 text-[var(--color-accent)] transition-colors duration-300 hover:text-[var(--color-text)]"
+                >
+                  Check availability
+                </a>
+              </div>
+            </article>
           ))}
         </div>
       </div>

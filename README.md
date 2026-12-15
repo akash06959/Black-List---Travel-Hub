@@ -20,6 +20,45 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Administrator login
+
+The operations panel at `/admin` redirects to `/admin/login` until an administrator signs in. Local credentials are stored in `.env.local`:
+
+```text
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=choose-a-strong-password
+```
+
+After editing `ADMIN_EMAIL` or `ADMIN_PASSWORD`, run:
+
+```bash
+npm run admin:sync
+```
+
+This updates `NEXT_PUBLIC_ADMIN_EMAIL` and the hashed `NEXT_PUBLIC_ADMIN_PASSWORD_HASH` used by the browser login form. Sessions are kept in `sessionStorage` for 8 hours and end when the tab is closed or the user signs out.
+
+Because this project uses static export (`output: "export"`), this is a client-side gate for the admin interface, not a server-side security boundary. Protect real data with Firebase Authentication and Firestore rules as described below.
+
+## Firebase and administrator access
+
+Copy `.env.example` to `.env.local` and add the project Firebase web configuration.
+
+Administrator access is controlled by the `admins/{uid}` Firestore document. Create it only in the Firebase Console or through a trusted server-side process:
+
+```text
+admins/{firebase-auth-user-id}
+  active: true
+  createdAt: <server timestamp>
+```
+
+Do not add role fields to a public customer profile. The client only checks this separate administrator record, and `firestore.rules` enforces the same restriction for reads and writes.
+
+Deploy the rules with:
+
+```bash
+firebase deploy --only firestore:rules
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

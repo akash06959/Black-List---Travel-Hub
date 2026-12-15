@@ -1,14 +1,15 @@
 import Link from "next/link";
+import Image from "next/image";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SecondaryButton } from "@/components/Buttons";
 import { SectionHeading } from "@/components/SectionHeading";
-import { DestinationCard } from "@/components/DestinationCard";
 import { PackageGrid } from "@/components/PackageGrid";
 import { HeroCarousel, type HeroSlide } from "@/components/HeroCarousel";
 import { FleetSection } from "@/components/FleetSection";
 import { HomeBookingSection } from "@/components/HomeBookingSection";
 import {
+  AGENCY_INFO,
   AGENCY_STRENGTHS,
   DESTINATIONS,
   PUBLIC_PACKAGES,
@@ -17,86 +18,46 @@ import {
 
 const HERO_SLIDES: HeroSlide[] = [
   {
-    id: "kerala",
-    label: "KERALA · PRIVATE JOURNEY",
-    heading: "Kerala, at your pace.",
-    description: "Backwaters, tea hills, and coastal hideaways planned around how you like to travel.",
-    image: "/images/destinations/kerala-backwaters.jpg",
-    imageAlt: "Traditional Kerala houseboat moving through palm-lined backwaters",
-  },
-  {
-    id: "munnar",
-    label: "MUNNAR · HILL ESCAPE",
-    heading: "Above the everyday.",
-    description: "Tea gardens, cool mornings, and quiet stays in the heart of the Western Ghats.",
-    image: "/images/packages/munnar-weekend.jpg",
-    imageAlt: "Misty tea plantation hills in Munnar",
+    id: "kashmir",
+    label: "KASHMIR · HIMALAYAN PEAKS",
+    heading: "Kashmir, untouched.",
+    description: "Snow-dusted peaks, alpine meadows, and serene mountain valleys across northern India.",
+    image: "/images/hero/hero-kashmir.jpg",
+    imageAlt: "Snow-capped Himalayan mountain peaks in Gulmarg, Kashmir under a clear blue sky",
   },
   {
     id: "tamil-nadu",
-    label: "TAMIL NADU · CULTURAL JOURNEY",
+    label: "TAMIL NADU · STONE TEMPLES",
     heading: "South India, storied.",
-    description: "Ancient temples, living traditions, and heritage stays along a thoughtful cultural route.",
-    image: "/images/destinations/rajasthan-fort.jpg",
-    imageAlt: "Ornate historic stone architecture",
+    description: "Ancient Dravidian stone temples, golden sunsets, and living heritage across the South.",
+    image: "/images/hero/hero-temple.jpg",
+    imageAlt: "Brihadeeswarar stone temple tower silhouetted against a glowing amber sunset in Tamil Nadu",
+  },
+  {
+    id: "kerala-paddies",
+    label: "KERALA · PADDIES & PALMS",
+    heading: "Kerala, at your pace.",
+    description: "Emerald rice paddies, palm-lined canals, and slow coastal mornings shaped around you.",
+    image: "/images/hero/hero-paddies.jpg",
+    imageAlt: "Lush green rice paddy fields bordered by coconut palms in rural Kerala",
+  },
+  {
+    id: "rajasthan",
+    label: "RAJASTHAN · HERITAGE FORTS",
+    heading: "Royal India, timeless.",
+    description: "Sandstone hilltop citadels, tranquil desert lakes, and centuries-old palace courtyards.",
+    image: "/images/hero/hero-rajasthan.jpg",
+    imageAlt: "Amber Fort sandstone citadel reflected in Maota Lake in Jaipur, Rajasthan",
+  },
+  {
+    id: "backwaters",
+    label: "ALLEPPEY · BACKWATERS",
+    heading: "Drift through quiet waters.",
+    description: "Private wooden houseboats, spice hills, and restorative stays from coast to hills.",
+    image: "/images/hero/hero-kerala.jpg",
+    imageAlt: "Traditional Kerala houseboats cruising along wide palm-fringed backwaters",
   },
 ];
-
-function StrengthIcon({ index }: { index: number }) {
-  if (index === 0) {
-    // MessageCircle-style icon (direct planner support)
-    return (
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="h-6 w-6 text-[var(--color-primary)]"
-      >
-        <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-      </svg>
-    );
-  }
-  if (index === 1) {
-    // Map-style icon (clear inclusions & routes)
-    return (
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="h-6 w-6 text-[var(--color-primary)]"
-      >
-        <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
-        <line x1="9" x2="9" y1="3" y2="18" />
-        <line x1="15" x2="15" y1="6" y2="21" />
-      </svg>
-    );
-  }
-  // Route-style icon (tailored to your pace)
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-6 w-6 text-[var(--color-primary)]"
-    >
-      <circle cx="6" cy="19" r="3" />
-      <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
-      <circle cx="18" cy="5" r="3" />
-    </svg>
-  );
-}
 
 export default function HomePage() {
   const featuredPackages = PUBLIC_PACKAGES.filter((pkg) => pkg.featured);
@@ -109,66 +70,113 @@ export default function HomePage() {
         {/* A. Full-screen Destination Carousel */}
         <HeroCarousel slides={HERO_SLIDES} />
 
-        <section className="border-b border-[var(--color-border)] bg-[var(--color-primary)] text-white">
-          <div className="mx-auto grid max-w-[var(--content-width)] gap-px px-5 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
-            {[
-              { label: "6 Kerala tours", href: "/packages", detail: "Backwaters · Hills · Wildlife · Coast" },
-              { label: "6 destinations", href: "/destinations/kerala", detail: "Alappuzha · Munnar · Thekkady · Wayanad" },
-              { label: "5 to 17 seats", href: "#vehicles", detail: "Traveller · Urbania · 7-seater · 5-seater" },
-              { label: "Pickup & drop", href: "#book-a-tour", detail: "Available across Kerala for your trip" },
-            ].map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className="group flex min-h-[104px] items-center justify-between border-t border-white/10 py-5 sm:border-l sm:px-6 lg:border-t-0 first:sm:border-l-0"
-              >
-                <div>
-                  <p className="font-[family-name:var(--font-serif)] text-xl">{item.label}</p>
-                  <p className="mt-1 text-xs uppercase tracking-[0.1em] text-white/80">{item.detail}</p>
-                </div>
-                <span aria-hidden="true" className="ml-3 text-lg text-white/70 transition-transform group-hover:translate-x-1">
-                  →
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* B. Popular destinations — Warm Ivory */}
-        <section className="border-b border-[var(--color-border)] bg-[var(--color-section-warm)]">
-          <div className="mx-auto max-w-[var(--content-width)] px-5 py-14 sm:px-6 md:py-24 lg:px-8">
+        {/* B. Popular destinations — Editorial Magazine Layout */}
+        <section id="destinations" className="border-b border-[var(--color-border)] bg-[var(--color-section-warm)]">
+          <div className="mx-auto max-w-[var(--content-width)] px-5 py-20 sm:px-6 md:py-32 lg:px-8">
             <SectionHeading
               eyebrow="Destinations"
               title="The South, seen differently"
-              description="Journeys shaped by regional knowledge, considered stays and enough time to experience each place properly."
+              description="Considered stays, quieter routes, and enough time to experience each place properly."
               action={
                 <SecondaryButton href="/destinations">View all destinations</SecondaryButton>
               }
             />
 
-            <div className="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-              {DESTINATIONS.map((destination) => (
-                <DestinationCard key={destination.slug} destination={destination} />
-              ))}
+            <div className="mt-16 space-y-16 md:space-y-20">
+              {DESTINATIONS.map((destination, idx) => {
+                const isReversed = idx % 2 === 1;
+                return (
+                  <article
+                    key={destination.slug}
+                    className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14"
+                  >
+                    <Link
+                      href={`/destinations/${destination.slug}`}
+                      className={`group relative block aspect-[4/3] overflow-hidden border border-[var(--color-border)] bg-[var(--color-soft-accent)] shadow-[var(--shadow-image)] lg:col-span-6 lg:aspect-[16/10] ${
+                        isReversed ? "lg:order-2" : ""
+                      }`}
+                    >
+                      <Image
+                        src={destination.image}
+                        alt={destination.imageAlt}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04]"
+                        fill
+                        sizes="(max-width: 1024px) 100vw, (max-width: 1440px) 50vw, 680px"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-100"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-3 border border-white/25"
+                      />
+                    </Link>
+
+                    <div className={`lg:col-span-6 lg:px-4 ${isReversed ? "lg:order-1" : ""}`}>
+                      <div className="flex items-center gap-3">
+                        <span aria-hidden="true" className="h-px w-7 bg-[var(--color-accent)]" />
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--color-accent)]">
+                          {destination.region} · 0{idx + 1}
+                        </p>
+                      </div>
+                      <h3 className="mt-5 text-[36px] font-normal leading-[1.02] tracking-[-0.02em] text-[var(--color-text)] md:text-[48px]">
+                        <Link
+                          href={`/destinations/${destination.slug}`}
+                          className="transition-colors duration-300 hover:text-[var(--color-accent)]"
+                        >
+                          {destination.name}
+                        </Link>
+                      </h3>
+                      <p className="mt-5 max-w-md text-[15px] leading-[1.85] text-[var(--color-muted)] md:text-base">
+                        {destination.tagline}
+                      </p>
+
+                      <div className="mt-9">
+                        <Link
+                          href={`/destinations/${destination.slug}`}
+                          className="editorial-link text-[var(--color-accent)] transition-colors duration-300 hover:text-[var(--color-text)]"
+                        >
+                          Explore {destination.name}
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
 
+        {/* Pull quote — brand statement */}
+        <section id="quote" className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+          <div className="mx-auto max-w-4xl px-5 py-24 text-center sm:px-6 md:py-36 lg:px-8">
+            <span aria-hidden="true" className="mx-auto block h-px w-14 bg-[var(--color-accent)]" />
+            <blockquote className="mt-10 font-[family-name:var(--font-serif)] text-[30px] font-normal leading-[1.25] text-[var(--color-text)] md:text-[48px]">
+              “{AGENCY_INFO.tagline}”
+            </blockquote>
+            <p className="mt-9 text-[10px] font-medium uppercase tracking-[0.26em] text-[var(--color-muted)]">
+              Thekkady Road · Kumily · Kerala
+            </p>
+          </div>
+        </section>
+
         {/* C. Featured packages — Primary White */}
-        <section className="bg-[var(--color-background)]">
-          <div className="mx-auto max-w-[var(--content-width)] px-5 py-14 sm:px-6 md:py-24 lg:px-8">
+        <section id="packages" className="bg-[var(--color-background)]">
+          <div className="mx-auto max-w-[var(--content-width)] px-5 py-20 sm:px-6 md:py-32 lg:px-8">
             <SectionHeading
               eyebrow="Signature journeys"
               title="Private routes, planned end to end"
-              description="Begin with a strong itinerary, then refine the stay, pace, experiences, and transport around you."
+              description="Start with a strong itinerary, then refine the stay, pace, and transport around you."
               action={<SecondaryButton href="/packages">Explore all packages</SecondaryButton>}
             />
 
-            <div className="mt-12">
+            <div className="mt-16">
               <PackageGrid packages={featuredPackages} />
             </div>
 
-            <p className="mt-8 text-xs text-[var(--color-muted)]">
+            <p className="mt-12 max-w-2xl border-l border-[var(--color-accent)] pl-5 text-[11px] leading-[1.8] text-[var(--color-muted)]">
               Sample package names and starting prices are shown for preview. Confirm availability and final pricing with our team before booking.
             </p>
           </div>
@@ -180,26 +188,26 @@ export default function HomePage() {
         </div>
 
         {/* E. Why travel with us — Subtle Sage */}
-        <section className="border-y border-[var(--color-border)] bg-[var(--color-section-sage)]">
-          <div className="mx-auto max-w-[var(--content-width)] px-5 py-14 sm:px-6 md:py-24 lg:px-8">
+        <section id="why" className="border-b border-[var(--color-border)] bg-[var(--color-section-sage)]">
+          <div className="mx-auto max-w-[var(--content-width)] px-5 py-20 sm:px-6 md:py-32 lg:px-8">
             <SectionHeading
               eyebrow="Why travel with us"
               title="Straightforward planning from first message to return"
             />
 
-            <div className="mt-12 grid gap-8 md:grid-cols-3 md:gap-12">
+            <div className="mt-16 grid gap-x-16 gap-y-14 md:grid-cols-3">
               {AGENCY_STRENGTHS.map((item, idx) => (
                 <div
                   key={item.title}
-                  className="border-t border-[var(--color-border)] pt-6"
+                  className="border-t border-[var(--color-accent-soft)] pt-8"
                 >
-                  <div className="mb-4">
-                    <StrengthIcon index={idx} />
-                  </div>
-                  <h3 className="text-[22px] leading-snug text-[var(--color-text)]">
+                  <p className="font-[family-name:var(--font-serif)] text-[44px] leading-none text-[var(--color-accent)]">
+                    0{idx + 1}
+                  </p>
+                  <h3 className="mt-6 text-[27px] font-normal leading-snug text-[var(--color-text)]">
                     {item.title}
                   </h3>
-                  <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--color-muted)]">
+                  <p className="mt-4 text-[15px] leading-[1.8] text-[var(--color-muted)]">
                     {item.description}
                   </p>
                 </div>
@@ -208,31 +216,80 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* E. Travel styles — Primary White */}
-        <section className="bg-[var(--color-background)]">
-          <div className="mx-auto max-w-[var(--content-width)] px-5 pt-14 pb-8 sm:px-6 md:pt-24 md:pb-12 lg:px-8">
+        {/* E. Travel styles — Editorial Image-Led Showcase */}
+        <section id="styles" className="bg-[var(--color-background)]">
+          <div className="mx-auto max-w-[var(--content-width)] px-5 py-20 sm:px-6 md:py-32 lg:px-8">
             <SectionHeading
               eyebrow="Travel styles"
               title="Browse by the kind of trip you want"
               description="Filter packages by pace and group type."
             />
 
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-              {TRAVEL_STYLES.map((style) => (
+            <div className="mt-16 grid gap-8 md:grid-cols-2">
+              {TRAVEL_STYLES.slice(0, 2).map((style, idx) => {
+                const styleImages = [
+                  {
+                    src: "/images/packages/thekkady-wildlife.jpg",
+                    alt: "Misty lake and forest trails for family trips in Kerala",
+                  },
+                  {
+                    src: "/images/packages/varkala-beaches.jpg",
+                    alt: "Golden-hour coastal cliffs for romantic honeymoon escapes",
+                  },
+                ];
+                const img = styleImages[idx];
+                return (
+                  <Link
+                    key={style.title}
+                    href={`/packages?style=${encodeURIComponent(style.title)}`}
+                    className="group relative flex aspect-[4/3] items-end overflow-hidden border border-[var(--color-border)] bg-[var(--color-hero-bg)] p-7 md:aspect-[4/5] md:p-10"
+                  >
+                    <Image
+                      src={img.src}
+                      alt={img.alt}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.05]"
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/5"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-4 border border-white/20"
+                    />
+                    <div className="relative z-10 text-white">
+                      <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[var(--color-accent-soft)]">
+                        0{idx + 1} · Travel style
+                      </p>
+                      <h3 className="mt-4 text-[32px] font-normal leading-[1.05] md:text-[42px]">{style.title}</h3>
+                      <span className="editorial-link mt-8 text-white">
+                        Browse trips
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="mt-16 grid gap-10 md:grid-cols-3 md:gap-14">
+              {TRAVEL_STYLES.slice(2).map((style) => (
                 <Link
                   key={style.title}
                   href={`/packages?style=${encodeURIComponent(style.title)}`}
-                  className="group flex h-full flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 transition-colors hover:border-[var(--color-primary)]"
+                  className="group flex flex-col justify-between border-t border-[var(--color-accent-soft)] pt-8 transition-colors duration-300 hover:border-[var(--color-accent)]"
                 >
                   <div>
-                    <h3 className="text-[21px] leading-snug text-[var(--color-text)] transition-colors group-hover:text-[var(--color-primary)]">
+                    <h3 className="text-[27px] font-normal leading-snug text-[var(--color-text)] transition-colors duration-300 group-hover:text-[var(--color-accent)]">
                       {style.title}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[var(--color-muted)]">
+                    <p className="mt-4 text-sm leading-[1.8] text-[var(--color-muted)]">
                       {style.description}
                     </p>
                   </div>
-                  <span className="mt-6 inline-flex items-center border-t border-[var(--color-border)] pt-3.5 text-xs font-medium text-[var(--color-primary)]">
+                  <span className="editorial-link mt-8 text-[var(--color-accent)] transition-colors duration-300 group-hover:text-[var(--color-text)]">
                     Browse trips
                   </span>
                 </Link>
@@ -241,7 +298,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* G. Inline Booking Request — Deep Forest Green Panel */}
+        {/* G. Inline Booking Request — Ink Panel */}
         <HomeBookingSection />
       </main>
 

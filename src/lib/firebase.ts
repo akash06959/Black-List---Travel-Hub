@@ -9,12 +9,20 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
+const PLACEHOLDER_PATTERN = /your[-_]|yourproject|example|placeholder|123456789|abcdef/i;
+
+function isConfiguredValue(value: string | undefined): boolean {
+  if (!value) return false;
+  const normalized = value.trim();
+  return normalized.length > 0 && !PLACEHOLDER_PATTERN.test(normalized);
+}
+
 export function isFirebaseConfigured(): boolean {
-  return Boolean(
-    firebaseConfig.apiKey &&
-      firebaseConfig.authDomain &&
-      firebaseConfig.projectId &&
-      firebaseConfig.appId
+  return (
+    isConfiguredValue(firebaseConfig.apiKey) &&
+    isConfiguredValue(firebaseConfig.authDomain) &&
+    isConfiguredValue(firebaseConfig.projectId) &&
+    isConfiguredValue(firebaseConfig.appId)
   );
 }
 

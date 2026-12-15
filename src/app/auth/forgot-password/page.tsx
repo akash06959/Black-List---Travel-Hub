@@ -52,13 +52,19 @@ export default function ForgotPasswordPage() {
 
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 py-12">
         <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
-          <h1 className="text-[30px] text-[var(--color-text)]">Reset password</h1>
-          <p className="mt-1.5 text-sm text-[var(--color-muted)]">
+          <div className="flex items-center gap-3">
+            <span aria-hidden="true" className="h-px w-6 bg-[var(--color-accent)]" />
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--color-accent)]">
+              Customer Area
+            </p>
+          </div>
+          <h1 className="mt-3 text-[34px] font-normal leading-[1.1] text-[var(--color-text)]">Reset password</h1>
+          <p className="mt-2 text-sm leading-[1.7] text-[var(--color-muted)]">
             Enter your email address and we will send a link to choose a new password.
           </p>
 
           {sent ? (
-            <div className="mt-6 rounded-[var(--radius-control)] border border-[#BBD6C3] bg-[#E8F3EB] p-4 text-sm text-[#1E5631]">
+            <div className="mt-6 rounded-[var(--radius-control)] border border-[var(--color-success-border)] bg-[var(--color-success-bg)] p-4 text-sm text-[var(--color-success)]">
               <p className="font-medium">Reset instructions sent.</p>
               <p className="mt-1">
                 If an account exists for {email}, check your inbox for the password reset link.
@@ -86,7 +92,7 @@ export default function ForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-primary)] px-4 py-2.5 text-[15px] font-medium text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-primary)] bg-[var(--color-primary)] px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:border-[var(--color-primary-hover)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
               >
                 {submitting ? "Sending link..." : "Send reset link"}
               </button>

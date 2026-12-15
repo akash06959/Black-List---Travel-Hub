@@ -4,103 +4,135 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[var(--color-border)] bg-[var(--color-surface)]">
-      <div className="mx-auto w-full max-w-[var(--content-width)] px-5 py-14 sm:px-6 md:py-16 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-          <div className="sm:col-span-2 lg:col-span-4">
-            <Link href="/" className="font-[family-name:var(--font-serif)] text-xl text-[var(--color-text)]">
-              {AGENCY_INFO.name}
-            </Link>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-[var(--color-muted)]">
-              {AGENCY_INFO.tagline} Private, well-paced journeys across Kerala and Tamil Nadu, planned by a dedicated trip curator.
+    <footer className="border-t border-white/10 bg-[var(--color-primary)] text-[var(--color-on-primary-body)]">
+      <div className="mx-auto w-full max-w-[var(--content-width)] px-5 pb-10 pt-16 sm:px-6 md:pt-20 lg:px-8">
+        <div className="flex flex-col gap-8 border-b border-white/10 pb-12 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[var(--color-accent-soft)]">
+              Black List Travel Hub
             </p>
-            <p className="mt-4 text-xs leading-relaxed text-[var(--color-muted)]">
+            <p className="mt-4 max-w-xl font-[family-name:var(--font-serif)] text-[34px] font-normal leading-[1.08] text-white md:text-[44px]">
+              Your travel is our responsibility.
+            </p>
+          </div>
+          <Link
+            href="/contact"
+            className="editorial-link shrink-0 text-[var(--color-accent-soft)] transition-colors duration-300 hover:text-white"
+          >
+            Plan your journey
+          </Link>
+        </div>
+
+        <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          <div className="sm:col-span-2 lg:col-span-4">
+            <Link href="/" className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center border border-[var(--color-accent-soft)] font-[family-name:var(--font-serif)] text-xl italic leading-none text-[var(--color-accent-soft)]">
+                BL
+              </span>
+              <span className="font-[family-name:var(--font-serif)] text-[22px] leading-none text-white">
+                Black List
+              </span>
+            </Link>
+            <p className="mt-5 max-w-sm text-sm leading-[1.8] text-[var(--color-on-primary-muted)]">
+              Private, well-paced journeys across Kerala and Tamil Nadu, planned by a dedicated trip curator.
+            </p>
+            <p className="mt-5 text-xs leading-relaxed text-[var(--color-on-primary-muted)]">
               {AGENCY_INFO.address}
               <br />
               {AGENCY_INFO.officeHours}
             </p>
           </div>
 
-          <div className="lg:col-span-2 lg:col-start-6">
-            <h3 className="font-[family-name:var(--font-sans)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-text)]">
+          <div className="lg:col-span-2 lg:col-start-5">
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--color-accent-soft)]">
               Explore
             </h3>
-            <ul className="mt-3.5 space-y-2.5 text-sm text-[var(--color-muted)]">
+            <ul className="mt-4 space-y-3 text-sm text-[var(--color-on-primary-body)]">
               <li>
-                <Link href="/destinations" className="hover:text-[var(--color-primary)]">
+                <Link href="/destinations" className="transition-colors hover:text-white">
                   Destinations
                 </Link>
               </li>
               <li>
-                <Link href="/packages" className="hover:text-[var(--color-primary)]">
+                <Link href="/packages" className="transition-colors hover:text-white">
                   Packages
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-[var(--color-primary)]">
+                <Link href="/about" className="transition-colors hover:text-white">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-[var(--color-primary)]">
+                <Link href="/contact" className="transition-colors hover:text-white">
                   Contact
                 </Link>
               </li>
             </ul>
           </div>
 
+          <div className="lg:col-span-2">
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--color-accent-soft)]">
+              Destinations
+            </h3>
+            <ul className="mt-4 space-y-3 text-sm text-[var(--color-on-primary-body)]">
+              <li>
+                <Link href="/destinations/kerala" className="transition-colors hover:text-white">
+                  Kerala
+                </Link>
+              </li>
+              <li>
+                <Link href="/destinations/tamil-nadu" className="transition-colors hover:text-white">
+                  Tamil Nadu
+                </Link>
+              </li>
+              <li>
+                <Link href="/account" className="transition-colors hover:text-white">
+                  Customer Enquiries
+                </Link>
+              </li>
+            </ul>
+          </div>
+
           <div className="lg:col-span-3">
-            <h3 className="font-[family-name:var(--font-sans)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-text)]">
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--color-accent-soft)]">
               Contact
             </h3>
-            <ul className="mt-3.5 space-y-2.5 text-sm text-[var(--color-muted)]">
+            <ul className="mt-4 space-y-3 text-sm text-[var(--color-on-primary-body)]">
               <li>
                 <a
                   href={buildWhatsAppUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-medium text-[var(--color-primary)] hover:underline"
+                  className="font-medium text-[var(--color-accent-soft)] transition-colors hover:text-white"
                 >
                   Enquire on WhatsApp
                 </a>
               </li>
               <li>
-                <a href={`mailto:${AGENCY_INFO.email}`} className="hover:text-[var(--color-primary)]">
+                <a href={`mailto:${AGENCY_INFO.email}`} className="transition-colors hover:text-white">
                   {AGENCY_INFO.email}
                 </a>
               </li>
               <li>
                 <span>{AGENCY_INFO.phone}</span>
               </li>
-            </ul>
-          </div>
-
-          <div className="lg:col-span-2">
-            <h3 className="font-[family-name:var(--font-sans)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-text)]">
-              Account
-            </h3>
-            <ul className="mt-3.5 space-y-2.5 text-sm text-[var(--color-muted)]">
               <li>
-                <Link href="/auth/sign-in" className="hover:text-[var(--color-primary)]">
+                <Link href="/auth/sign-in" className="transition-colors hover:text-white">
                   Sign in
-                </Link>
-              </li>
-              <li>
-                <Link href="/account" className="hover:text-[var(--color-primary)]">
-                  Customer Enquiries
                 </Link>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-[var(--color-border)] pt-6 text-xs text-[var(--color-muted)] sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} {AGENCY_INFO.name}. Private South India journeys.</p>
+        <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pb-2 pr-16 pt-6 text-[11px] uppercase tracking-[0.1em] text-[var(--color-on-primary-muted)] sm:flex-row sm:items-center sm:justify-between sm:pr-24">
+          <p>© {new Date().getFullYear()} {AGENCY_INFO.name}</p>
           <div className="flex gap-6">
-            <Link href="/about" className="hover:text-[var(--color-text)]">
+            <Link href="/about" className="transition-colors hover:text-white">
               Service Terms
             </Link>
-            <Link href="/contact" className="hover:text-[var(--color-text)]">
+            <Link href="/contact" className="transition-colors hover:text-white">
               Privacy &amp; Enquiry Policy
             </Link>
           </div>

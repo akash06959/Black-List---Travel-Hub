@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
 
 export interface HeroSlide {
@@ -17,22 +18,14 @@ interface HeroCarouselProps {
   slides: HeroSlide[];
 }
 
-const AUTOPLAY_INTERVAL_MS = 6000;
+const AUTOPLAY_INTERVAL_MS = 6500;
 
 export function HeroCarousel({ slides }: HeroCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
   const [isTabVisible, setIsTabVisible] = useState(true);
 
   const total = slides.length;
-
-  const goToSlide = useCallback(
-    (index: number) => {
-      setActiveIndex(((index % total) + total) % total);
-    },
-    [total]
-  );
 
   const handleManualNext = useCallback(() => {
     setActiveIndex((prev) => (prev + 1) % total);
@@ -41,13 +34,6 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
   const handleManualPrev = useCallback(() => {
     setActiveIndex((prev) => (prev - 1 + total) % total);
   }, [total]);
-
-  const handleSelectSlide = useCallback(
-    (index: number) => {
-      goToSlide(index);
-    },
-    [goToSlide]
-  );
 
   useEffect(() => {
     function handleVisibilityChange() {
@@ -60,14 +46,14 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
   }, []);
 
   useEffect(() => {
-    if (total <= 1 || isHovered || isPaused || !isTabVisible) return;
+    if (total <= 1 || isHovered || !isTabVisible) return;
 
     const timer = window.setTimeout(() => {
       setActiveIndex((prev) => (prev + 1) % total);
     }, AUTOPLAY_INTERVAL_MS);
 
     return () => window.clearTimeout(timer);
-  }, [activeIndex, isHovered, isPaused, isTabVisible, total]);
+  }, [activeIndex, isHovered, isTabVisible, total]);
 
   function handleKeyDown(e: KeyboardEvent<HTMLElement>) {
     if (e.key === "ArrowRight") {
@@ -78,15 +64,15 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
   }
 
   const current = slides[activeIndex];
-  const formattedNumber = String(activeIndex + 1).padStart(2, "0");
-  const formattedTotal = String(total).padStart(2, "0");
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label="Featured travel destinations"
       onKeyDown={handleKeyDown}
-      className="relative h-[100svh] min-h-[560px] w-full overflow-hidden bg-[var(--color-hero-bg)]"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className="relative h-[100svh] min-h-[620px] w-full overflow-hidden bg-[var(--color-hero-bg)]"
     >
       {/* Background destination photographs */}
       {slides.map((slide, index) => {
@@ -95,150 +81,116 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
           <div
             key={slide.id}
             aria-hidden={!isActive}
-            className={`absolute inset-0 transition-opacity duration-700 ${
-              isActive ? "opacity-100" : "pointer-events-none opacity-0"
+            className={`absolute inset-0 transition-[opacity,transform] duration-[1400ms] ease-out ${
+              isActive
+                ? "scale-[1.035] opacity-100"
+                : "pointer-events-none scale-100 opacity-0"
             }`}
           >
-            <img
+            <Image
               src={slide.image}
               alt={slide.imageAlt}
               loading={index === 0 ? "eager" : "lazy"}
               className="h-full w-full object-cover object-center"
+              fill
+              sizes="100vw"
+              preload={index === 0}
+              fetchPriority={index === 0 ? "high" : undefined}
             />
           </div>
         );
       })}
 
-      {/* Gentle uniform overlay to keep the photograph bright while preserving text legibility */}
+      {/* Cinematic overlays for depth and legibility */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-black/30"
+        className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 to-black/10"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/30"
       />
 
-      {/* Centered editorial content positioned slightly below vertical midpoint */}
-      <div className="relative z-10 mx-auto flex h-full max-w-[var(--content-width)] flex-col items-center justify-center px-5 pt-24 pb-20 text-center sm:px-6">
-        <div className="max-w-2xl text-white">
-          <p className="text-xs font-medium uppercase tracking-[0.22em] text-white/90 sm:text-[13px]">
-            {current.label}
-          </p>
+      {/* Editorial content, anchored low-left */}
+      <div className="relative z-10 mx-auto flex h-full max-w-[var(--content-width)] flex-col justify-end px-5 pb-32 pt-28 sm:px-6 md:pb-40 lg:px-8">
+        <div key={current.id} className="max-w-4xl text-white">
+          <div className="rise flex items-center gap-4">
+            <span aria-hidden="true" className="h-px w-10 bg-[var(--color-accent-soft)]" />
+            <p className="text-[10px] font-medium uppercase tracking-[0.3em] text-white/90 sm:text-[11px]">
+              {current.label}
+            </p>
+          </div>
+
           <h1
-            className={`mt-3 text-[48px] leading-[1.06] text-white sm:text-[64px] lg:text-[80px] ${
+            className={`rise rise-1 mt-6 text-[46px] font-normal leading-[1.02] tracking-[-0.02em] text-white sm:text-[68px] lg:text-[92px] ${
               current.headingFontClass ?? ""
             }`.trim()}
           >
             {current.heading}
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-white/95 sm:text-lg lg:text-[20px]">
+
+          <p className="rise rise-2 mt-6 max-w-xl text-[15px] leading-[1.75] text-white/85 sm:text-[17px] lg:text-[18px]">
             {current.description}
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="rise rise-3 mt-9 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
             <Link
               href="/packages"
-              onMouseEnter={() => setIsHovered(true)}
-              onMouseLeave={() => setIsHovered(false)}
-              className="inline-flex min-h-[42px] items-center justify-center rounded-[var(--radius-control)] bg-[var(--color-primary)] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--color-primary-hover)]"
+              className="inline-flex min-h-[50px] w-full items-center justify-center border border-white bg-white px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-primary)] transition-colors duration-300 hover:border-[var(--color-accent-soft)] hover:bg-[var(--color-accent-soft)] sm:w-auto"
             >
-              Explore Packages
+              Explore packages
             </Link>
             <Link
               href="/contact"
-              onMouseEnter={() => setIsHovered(true)}
-              onMouseLeave={() => setIsHovered(false)}
-              className="inline-flex min-h-[42px] items-center justify-center rounded-[var(--radius-control)] border border-white/45 px-4 py-2 text-sm font-medium text-white transition-colors hover:border-white hover:bg-white/10"
+              className="inline-flex min-h-[50px] w-full items-center justify-center border border-white/45 px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:border-white hover:bg-white/10 sm:w-auto"
             >
-              Talk to Us
+              Talk to us
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Discreet bottom-centered carousel controls */}
-      <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 items-center gap-4">
-        <button
-          type="button"
-          aria-label="Previous destination"
-          onClick={handleManualPrev}
-          className="inline-flex h-9 w-9 items-center justify-center text-white/80 transition-colors hover:text-white"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-4 w-4"
-          >
-            <path d="m15 18-6-6 6-6" />
-          </svg>
-        </button>
+      {/* Slide navigation — hairline tabs, editorial numbering */}
+      <div className="absolute inset-x-0 bottom-0 z-10">
+        <div className="mx-auto flex max-w-[var(--content-width)] items-end gap-8 px-5 pb-7 sm:px-6 md:pb-9 lg:px-8">
+          <div className="hidden shrink-0 items-baseline gap-2 font-[family-name:var(--font-serif)] text-white sm:flex">
+            <span className="text-[30px] leading-none">
+              {String(activeIndex + 1).padStart(2, "0")}
+            </span>
+            <span className="text-[13px] text-white/55">/ {String(total).padStart(2, "0")}</span>
+          </div>
 
-        <div className="flex items-center gap-1.5" role="tablist" aria-label="Choose destination slide">
-          {slides.map((slide, index) => {
-            const active = index === activeIndex;
-            return (
-              <button
-                key={slide.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-label={`Show ${slide.heading}`}
-                onClick={() => handleSelectSlide(index)}
-                className="flex min-h-[32px] items-center px-1"
-              >
-                <span
-                  className={`block h-1.5 rounded-full transition-all duration-300 ${
-                    active ? "w-5 bg-white" : "w-1.5 bg-white/45 hover:bg-white/75"
-                  }`}
-                />
-              </button>
-            );
-          })}
+          <div className="flex flex-1 gap-3 sm:gap-5">
+            {slides.map((slide, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => setActiveIndex(index)}
+                  aria-label={`Go to slide ${index + 1}: ${slide.heading}`}
+                  aria-current={isActive ? "true" : undefined}
+                  className="group flex-1 text-left"
+                >
+                  <span className="relative block h-px w-full overflow-hidden bg-white/25">
+                    <span
+                      className={`absolute inset-0 origin-left bg-[var(--color-accent-soft)] transition-transform duration-500 ${
+                        isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-50"
+                      }`}
+                    />
+                  </span>
+                  <span
+                    className={`mt-3 hidden text-[9px] uppercase tracking-[0.2em] transition-colors md:block ${
+                      isActive ? "text-white" : "text-white/45 group-hover:text-white/75"
+                    }`}
+                  >
+                    {slide.label.split(" · ")[0]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-
-        <span className="text-xs font-medium tracking-[0.14em] text-white/80">
-          {formattedNumber} / {formattedTotal}
-        </span>
-
-        <button
-          type="button"
-          aria-label="Next destination"
-          onClick={handleManualNext}
-          className="inline-flex h-9 w-9 items-center justify-center text-white/80 transition-colors hover:text-white"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-4 w-4"
-          >
-            <path d="m9 18 6-6-6-6" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          aria-label={isPaused ? "Play destination slideshow" : "Pause destination slideshow"}
-          aria-pressed={isPaused}
-          onClick={() => setIsPaused((prev) => !prev)}
-          className="ml-1 inline-flex h-9 w-9 items-center justify-center text-white/80 transition-colors hover:text-white"
-        >
-          {isPaused ? (
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5">
-              <path d="m7 4 13 8-13 8V4Z" />
-            </svg>
-          ) : (
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5">
-              <path d="M6 4h4v16H6V4Zm8 0h4v16h-4V4Z" />
-            </svg>
-          )}
-        </button>
       </div>
     </section>
   );

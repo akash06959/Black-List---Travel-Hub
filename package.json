@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "admin:sync": "node scripts/sync-admin-credentials.mjs"
   },
   "dependencies": {
     "firebase": "^12.9.0",
