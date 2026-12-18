@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { onAuthStateChanged } from "firebase/auth";
@@ -136,12 +136,11 @@ export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
-  const [dateRange, setDateRange] = useState("Last 30 days");
-  const [searchQuery, setSearchQuery] = useState("");
   const firebaseReady = isFirebaseConfigured();
   const [adminSession, setAdminSession] = useState<AdminSession | null>(null);
   const [sessionChecked, setSessionChecked] = useState(false);
   const [firebaseAdmin, setFirebaseAdmin] = useState(false);
+  const [authResolved, setAuthResolved] = useState(!firebaseReady);
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [overviewError, setOverviewError] = useState("");
 
@@ -176,17 +175,20 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     if (!firebaseReady) {
+      queueMicrotask(() => setAuthResolved(true));
       return;
     }
 
     const auth = getFirebaseAuth();
     if (!auth) {
+      queueMicrotask(() => setAuthResolved(true));
       return;
     }
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
         setFirebaseAdmin(false);
+        setAuthResolved(true);
         return;
       }
 
@@ -194,6 +196,8 @@ export default function AdminDashboardPage() {
         setFirebaseAdmin(await isAdminUser(user.uid));
       } catch {
         setFirebaseAdmin(false);
+      } finally {
+        setAuthResolved(true);
       }
     });
 
@@ -234,39 +238,6 @@ export default function AdminDashboardPage() {
     setSidebarOpen(false);
   }
 
-  function exportBookings() {
-    const q = searchQuery.toLowerCase();
-    const filteredBookings = bookings.filter((booking) =>
-      [booking.customerName, booking.referenceCode, booking.packageName]
-        .join(" ")
-        .toLowerCase()
-        .includes(q)
-    );
-    const rows = [
-      ["Booking", "Traveller", "Package", "Departure", "Travellers", "Value", "Status", "Payment"],
-      ...filteredBookings.map((booking) => [
-        booking.referenceCode,
-        booking.customerName,
-        booking.packageName,
-        booking.departureDate,
-        String(booking.travellers),
-        booking.totalGuidance,
-        booking.bookingStatus,
-        booking.paymentStatus,
-      ]),
-    ];
-    const csv = rows
-      .map((row) => row.map((value) => `"${value.replace(/"/g, '""')}"`).join(","))
-      .join("\r\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "bookings.csv";
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
-
   const surfaceCls = darkMode
     ? "bg-[#171a21] text-[#d1d5db] border-[#2a2f3a]"
     : "bg-[var(--color-surface)] text-[var(--color-text)] border-[var(--color-border)]";
@@ -278,9 +249,6 @@ export default function AdminDashboardPage() {
   const mutedCls = darkMode ? "text-[#9ca3af]" : "text-[var(--color-muted)]";
   const tableHeadCls = darkMode ? "bg-[#1e222b] text-[#9ca3af] border-[#2a2f3a]" : "bg-[var(--color-soft-accent)] text-[var(--color-muted)] border-[var(--color-border)]";
   const rowHoverCls = darkMode ? "hover:bg-[#1e222b] divide-[#2a2f3a]" : "hover:bg-[var(--color-background)] divide-[var(--color-border)]";
-  const inputCls = darkMode
-    ? "bg-[#1e222b] border-[#2a2f3a] text-[#f3f4f6]"
-    : "bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-text)]";
 
   const mainNav: { key: AdminTab; label: string; count?: number }[] = [
     { key: "overview", label: "Overview" },
@@ -303,17 +271,17 @@ export default function AdminDashboardPage() {
 
   const sidebarContent: ReactNode = (
     <div className="flex h-full flex-col px-3.5 py-4">
-      <Link href="/admin" className="flex items-center gap-2.5 px-2 py-1">
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--color-primary)] font-sans text-sm font-bold text-white">
-          BL
-        </span>
-        <span className="leading-tight">
-          <span className={`block font-sans text-base font-bold ${headingCls}`}>
-            Black List
-          </span>
-          <span className={`block text-[11px] ${mutedCls}`}>Kerala Operations</span>
-        </span>
-      </Link>
+      <div className="flex flex-col gap-1.5 px-2 py-1">
+        <Image
+          src="/images/logo/black-list-logo.png"
+          alt="Black List Travel Hub"
+          width={640}
+          height={320}
+          priority
+          className="h-12 w-auto self-start rounded-[4px]"
+        />
+        <span className={`text-[11px] ${mutedCls}`}>Kerala Operations</span>
+      </div>
 
       <nav aria-label="Admin navigation" className="mt-5 flex-1 space-y-1">
         <p className={`px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] ${mutedCls}`}>
@@ -405,15 +373,6 @@ export default function AdminDashboardPage() {
       </nav>
 
       <div className={`mt-auto border-t pt-3 text-xs ${darkMode ? "border-[#2a2f3a]" : "border-[var(--color-border)]"}`}>
-        <Link
-          href="/"
-          className="flex items-center gap-2 rounded-[10px] px-2.5 py-2 font-medium opacity-80 transition-opacity hover:opacity-100"
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-            <path d="m15 18-6-6 6-6" />
-          </svg>
-          <span>Back to public site</span>
-        </Link>
         <button
           type="button"
           onClick={handleAdminSignOut}
@@ -428,7 +387,7 @@ export default function AdminDashboardPage() {
     </div>
   );
 
-  if (!sessionChecked || !isAuthorized) {
+  if (!sessionChecked || !authResolved || !isAuthorized) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#f6f7f9] px-5 text-[#374151]">
         <p className="text-sm">Checking administrator access...</p>
@@ -478,21 +437,6 @@ export default function AdminDashboardPage() {
               </svg>
             </button>
 
-          <label className={`flex max-w-md flex-1 items-center gap-2 rounded-[10px] border px-3 py-1.5 text-sm ${inputCls}`}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`h-4 w-4 ${mutedCls}`}>
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-4-4" />
-            </svg>
-            <input
-              type="search"
-              aria-label="Search admin records"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search bookings, enquiries, packages..."
-              className="w-full bg-transparent text-sm outline-none"
-            />
-          </label>
-
           <div className="ml-auto flex items-center gap-2.5">
               <button
                 type="button"
@@ -520,9 +464,15 @@ export default function AdminDashboardPage() {
 
             <span
               aria-label="Admin profile"
-              className="grid h-9 w-9 place-items-center rounded-full bg-[var(--color-soft-accent)] text-xs font-bold text-[var(--color-primary)]"
+              className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-[var(--color-soft-accent)]"
             >
-              BL
+              <Image
+                src="/images/logo/black-list-mark.png"
+                alt="Black List Travel Hub"
+                width={36}
+                height={36}
+                className="h-9 w-9 object-cover"
+              />
             </span>
           </div>
         </header>
@@ -552,39 +502,6 @@ export default function AdminDashboardPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              {activeTab === "bookings" && (
-                <button
-                  type="button"
-                  onClick={exportBookings}
-                  className={`inline-flex min-h-[38px] items-center gap-2 rounded-[10px] border px-3.5 py-2 text-sm font-medium ${surfaceCls}`}
-                >
-                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-                    <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v4h14v-4" />
-                  </svg>
-                  Export
-                </button>
-              )}
-              {activeTab !== "bookings" && (
-                <select
-                  aria-label="Date range"
-                  value={dateRange}
-                  onChange={(e) => setDateRange(e.target.value)}
-                  className={`min-h-[38px] rounded-[10px] border px-3 text-sm ${inputCls}`}
-                >
-                  <option>Last 30 days</option>
-                  <option>Last 90 days</option>
-                  <option>This year</option>
-                </select>
-              )}
-              <button
-                type="button"
-                onClick={() => selectTab("bookings")}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-95"
-              >
-                <span>+ New booking</span>
-              </button>
-            </div>
           </div>
 
           {/* Preview / live-mode notice */}

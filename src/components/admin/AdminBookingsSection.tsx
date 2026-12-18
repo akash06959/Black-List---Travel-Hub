@@ -179,6 +179,7 @@ export function AdminBookingsSection({ liveMode }: { liveMode: boolean }) {
     setLookupRef("");
     setLookupNote("");
     setLookupError("");
+    setError("");
     setFormOpen(true);
   }
 
@@ -188,6 +189,7 @@ export function AdminBookingsSection({ liveMode }: { liveMode: boolean }) {
     setLookupRef(toText(record.enquiryReference ?? record.enquiryId));
     setLookupNote("");
     setLookupError("");
+    setError("");
     setFormOpen(true);
   }
 
@@ -195,6 +197,7 @@ export function AdminBookingsSection({ liveMode }: { liveMode: boolean }) {
     if (saving) return;
     setFormOpen(false);
     setEditing(null);
+    setError("");
   }
 
   async function handleLookup() {

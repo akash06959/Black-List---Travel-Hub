@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { FormField } from "@/components/FormField";
@@ -100,19 +100,16 @@ export default function AdminLoginPage() {
       />
 
       <main className="relative w-full max-w-md">
-        <Link href="/" className="mb-7 flex items-center justify-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center border border-[var(--color-accent-soft)] bg-[var(--color-primary)] font-[family-name:var(--font-serif)] text-xl italic leading-none text-[var(--color-accent-soft)]">
-            BL
-          </span>
-          <span className="flex flex-col leading-none">
-            <span className="font-[family-name:var(--font-serif)] text-[22px] font-medium tracking-[-0.01em] text-[var(--color-text)]">
-              Black List
-            </span>
-            <span className="mt-1 text-[9px] uppercase tracking-[0.3em] text-[var(--color-muted)]">
-              Travel Hub
-            </span>
-          </span>
-        </Link>
+        <div className="mb-7 flex items-center justify-center">
+          <Image
+            src="/images/logo/black-list-logo.png"
+            alt="Black List Travel Hub"
+            width={640}
+            height={320}
+            priority
+            className="h-20 w-auto rounded-[4px]"
+          />
+        </div>
 
         <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-7 shadow-[var(--shadow-card)] sm:p-9">
           <div className="flex items-center gap-3">
@@ -185,12 +182,6 @@ export default function AdminLoginPage() {
               {submitting ? "Signing in..." : "Sign in to admin"}
             </button>
           </form>
-
-          <p className="mt-6 border-t border-[var(--color-border)] pt-4 text-center text-xs text-[var(--color-muted)]">
-            <Link href="/" className="font-medium text-[var(--color-text)] hover:text-[var(--color-accent)]">
-              Back to public site
-            </Link>
-          </p>
         </div>
       </main>
     </div>

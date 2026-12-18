@@ -71,14 +71,6 @@ export const SITE_IMAGE_SLOTS: SiteImageSlot[] = [
     fallback: "/images/about/agency-studio.jpg",
     alt: "Mountain highway winding through the Himalayas",
   },
-  {
-    key: "destination.tamil-nadu.extra",
-    label: "Tamil Nadu destination — extra carousel photo",
-    group: "Destination pages",
-    fallback: "/images/hero/hero-tamil-nadu.jpg",
-    alt: "Shore Temple stone monument on the coast of Mahabalipuram, Tamil Nadu",
-    help: "Shown in the photo carousel on the Tamil Nadu destination page.",
-  },
 ];
 
 export const SITE_IMAGE_GROUPS = Array.from(

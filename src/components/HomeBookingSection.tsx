@@ -6,7 +6,7 @@ import { AGENCY_INFO } from "@/data/travel";
 import { useSiteContent } from "@/components/SiteContentProvider";
 import { generateEnquiryReference } from "@/lib/content";
 import { getFirestoreDb } from "@/lib/firebase";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { buildTelUrl, buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export function HomeBookingSection() {
   const { packages } = useSiteContent();
@@ -85,13 +85,20 @@ export function HomeBookingSection() {
             </p>
 
             <div className="mt-8 space-y-4 border-t border-white/10 pt-7 text-sm text-[var(--color-on-primary-body)]">
-              <p>
+              <div>
                 <span className="text-white/55">Call / WhatsApp</span>
-                <br />
-                <a href={`tel:${AGENCY_INFO.phone.replace(/\s+/g, "")}`} className="mt-1 inline-block font-[family-name:var(--font-serif)] text-xl text-white hover:text-[var(--color-accent-soft)]">
-                  {AGENCY_INFO.phone}
-                </a>
-              </p>
+                <div className="mt-1 flex flex-col gap-1">
+                  {AGENCY_INFO.phones.map((phone) => (
+                    <a
+                      key={phone}
+                      href={buildTelUrl(phone)}
+                      className="inline-block font-[family-name:var(--font-serif)] text-xl text-white hover:text-[var(--color-accent-soft)]"
+                    >
+                      {phone}
+                    </a>
+                  ))}
+                </div>
+              </div>
               <p className="text-xs text-[var(--color-on-primary-muted)]">{AGENCY_INFO.responseNote}</p>
             </div>
 
@@ -105,7 +112,7 @@ export function HomeBookingSection() {
                 Chat on WhatsApp
               </a>
               <a
-                href={`tel:${AGENCY_INFO.phone.replace(/\s+/g, "")}`}
+                href={buildTelUrl(AGENCY_INFO.phone)}
                 className="inline-flex min-h-[46px] items-center justify-center border border-white/35 px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:border-white hover:bg-white/10"
               >
                 Call us

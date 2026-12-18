@@ -9,6 +9,7 @@ import { WhatsAppEnquiryButton } from "@/components/WhatsAppEnquiryButton";
 import { AGENCY_INFO } from "@/data/travel";
 import { generateEnquiryReference } from "@/lib/content";
 import { getFirestoreDb } from "@/lib/firebase";
+import { buildTelUrl } from "@/lib/whatsapp";
 
 export default function ContactPage() {
   const [name, setName] = useState("");
@@ -113,8 +114,18 @@ export default function ContactPage() {
               </h2>
               <dl className="mt-6 divide-y divide-[var(--color-border)] text-sm">
                 <div className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
-                  <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">Phone</dt>
-                  <dd className="text-[var(--color-text)]">{AGENCY_INFO.phone}</dd>
+                  <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">Phone / WhatsApp</dt>
+                  <dd className="flex flex-col gap-1 text-[var(--color-text)]">
+                    {AGENCY_INFO.phones.map((phone) => (
+                      <a
+                        key={phone}
+                        href={buildTelUrl(phone)}
+                        className="transition-colors hover:text-[var(--color-accent)]"
+                      >
+                        {phone}
+                      </a>
+                    ))}
+                  </dd>
                 </div>
                 <div className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
                   <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">Email</dt>

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PrimaryButton } from "./Buttons";
@@ -45,26 +46,18 @@ export function SiteHeader({ overlay = false }: SiteHeaderProps) {
       <div className="mx-auto flex h-20 w-full max-w-[var(--content-width)] items-center justify-between px-5 sm:px-6 md:grid md:grid-cols-3 lg:px-8">
         <Link
           href="/"
-          className={`flex items-center gap-3 md:justify-self-start ${
-            isTransparent ? "text-white" : "text-[var(--color-text)]"
-          }`}
+          aria-label="Black List Travel Hub — home"
+          className="flex items-center md:justify-self-start"
           onClick={() => setMenuOpen(false)}
         >
-          <span className="flex h-10 w-10 items-center justify-center border border-[var(--color-accent-soft)] bg-[var(--color-primary)] font-[family-name:var(--font-serif)] text-xl italic leading-none text-[var(--color-accent-soft)]">
-            BL
-          </span>
-          <span className="flex flex-col leading-none">
-            <span className="font-[family-name:var(--font-serif)] text-[22px] font-medium tracking-[-0.01em]">
-              Black List
-            </span>
-            <span
-              className={`mt-1 text-[9px] uppercase tracking-[0.3em] ${
-                isTransparent ? "text-white/75" : "text-[var(--color-muted)]"
-              }`}
-            >
-              Travel Hub
-            </span>
-          </span>
+          <Image
+            src="/images/logo/black-list-logo.png"
+            alt="Black List Travel Hub"
+            width={640}
+            height={320}
+            priority
+            className="h-12 w-auto rounded-[4px] sm:h-14"
+          />
         </Link>
 
         <nav aria-label="Primary navigation" className="hidden items-center gap-8 md:flex md:justify-self-center">

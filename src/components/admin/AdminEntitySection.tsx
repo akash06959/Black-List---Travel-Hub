@@ -258,6 +258,19 @@ export function AdminEntitySection({
       return;
     }
 
+    if (
+      !editing &&
+      records.some((record) => String(record[idField] ?? record.id) === docId)
+    ) {
+      setError(
+        `A ${primaryLabel.toLowerCase()} with this ${idField} already exists. Edit it from the list instead.`
+      );
+      return;
+    }
+
+    // Explicitly clear a previous delete tombstone so a recreated record is visible.
+    values.deleted = false;
+
     setSaving(true);
     setError("");
     try {
@@ -317,6 +330,7 @@ export function AdminEntitySection({
             disabled={!liveMode}
             onClick={() => {
               setEditing(null);
+              setError("");
               setFormOpen(true);
             }}
             className="h-9 whitespace-nowrap rounded-[8px] bg-[var(--color-primary)] px-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
@@ -383,6 +397,7 @@ export function AdminEntitySection({
                         type="button"
                         onClick={() => {
                           setEditing(record);
+                          setError("");
                           setFormOpen(true);
                         }}
                         className="mr-3 text-xs font-semibold text-[var(--color-primary)]"
@@ -418,6 +433,7 @@ export function AdminEntitySection({
                 onClick={() => {
                   setFormOpen(false);
                   setEditing(null);
+                  setError("");
                 }}
                 className="grid h-8 w-8 place-items-center rounded-full border text-sm text-[var(--color-muted)]"
                 aria-label="Close"
@@ -536,12 +552,22 @@ export function AdminEntitySection({
                 );
               })}
 
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-[8px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] px-3 py-2 text-sm text-[var(--color-error)] sm:col-span-2"
+                >
+                  {error}
+                </p>
+              )}
+
               <div className="flex justify-end gap-2 sm:col-span-2">
                 <button
                   type="button"
                   onClick={() => {
                     setFormOpen(false);
                     setEditing(null);
+                    setError("");
                   }}
                   className="h-10 rounded-[8px] border border-[var(--color-border)] px-4 text-sm text-[var(--color-text)]"
                 >

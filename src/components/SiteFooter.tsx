@@ -1,6 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { AGENCY_INFO } from "@/data/travel";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { buildTelUrl, buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export function SiteFooter() {
   return (
@@ -25,13 +26,18 @@ export function SiteFooter() {
 
         <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="sm:col-span-2 lg:col-span-4">
-            <Link href="/" className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center border border-[var(--color-accent-soft)] font-[family-name:var(--font-serif)] text-xl italic leading-none text-[var(--color-accent-soft)]">
-                BL
-              </span>
-              <span className="font-[family-name:var(--font-serif)] text-[22px] leading-none text-white">
-                Black List
-              </span>
+            <Link
+              href="/"
+              aria-label="Black List Travel Hub — home"
+              className="inline-flex items-center"
+            >
+              <Image
+                src="/images/logo/black-list-logo.png"
+                alt="Black List Travel Hub"
+                width={640}
+                height={320}
+                className="h-14 w-auto rounded-[4px] sm:h-16"
+              />
             </Link>
             <p className="mt-5 max-w-sm text-sm leading-[1.8] text-[var(--color-on-primary-muted)]">
               Private, well-paced journeys across Kerala and Tamil Nadu, planned by a dedicated trip curator.
@@ -114,9 +120,13 @@ export function SiteFooter() {
                   {AGENCY_INFO.email}
                 </a>
               </li>
-              <li>
-                <span>{AGENCY_INFO.phone}</span>
-              </li>
+              {AGENCY_INFO.phones.map((phone) => (
+                <li key={phone}>
+                  <a href={buildTelUrl(phone)} className="transition-colors hover:text-white">
+                    {phone}
+                  </a>
+                </li>
+              ))}
               <li>
                 <Link href="/auth/sign-in" className="transition-colors hover:text-white">
                   Sign in

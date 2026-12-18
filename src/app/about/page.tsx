@@ -5,6 +5,7 @@ import { SecondaryButton } from "@/components/Buttons";
 import { SiteImage } from "@/components/SiteImage";
 import { WhatsAppEnquiryButton } from "@/components/WhatsAppEnquiryButton";
 import { AGENCY_INFO, AGENCY_STRENGTHS } from "@/data/travel";
+import { buildTelUrl } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -104,7 +105,17 @@ export default function AboutPage() {
                 <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">
                   Phone &amp; WhatsApp
                 </dt>
-                <dd className="mt-2.5 leading-[1.7] text-[var(--color-text)]">{AGENCY_INFO.phone}</dd>
+                <dd className="mt-2.5 leading-[1.7] text-[var(--color-text)]">
+                  {AGENCY_INFO.phones.map((phone) => (
+                    <a
+                      key={phone}
+                      href={buildTelUrl(phone)}
+                      className="block transition-colors hover:text-[var(--color-accent)]"
+                    >
+                      {phone}
+                    </a>
+                  ))}
+                </dd>
               </div>
               <div>
                 <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)]">

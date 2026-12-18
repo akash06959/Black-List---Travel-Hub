@@ -1,8 +1,21 @@
-const DEFAULT_WHATSAPP_NUMBER = "918075960157";
+const DEFAULT_WHATSAPP_NUMBERS = ["916238324918", "918075960157"];
+
+export function getWhatsAppBusinessNumbers(): string[] {
+  const raw = process.env.NEXT_PUBLIC_WHATSAPP_BUSINESS_NUMBER || "";
+  const numbers = raw
+    .split(/[,;]+/)
+    .map((value) => value.replace(/[^\d]/g, ""))
+    .filter((value) => value.length >= 10);
+
+  return numbers.length > 0 ? numbers : DEFAULT_WHATSAPP_NUMBERS;
+}
 
 export function getWhatsAppBusinessNumber(): string {
-  const raw = process.env.NEXT_PUBLIC_WHATSAPP_BUSINESS_NUMBER || DEFAULT_WHATSAPP_NUMBER;
-  return raw.replace(/[^\d]/g, "");
+  return getWhatsAppBusinessNumbers()[0];
+}
+
+export function buildTelUrl(phoneNumber: string): string {
+  return `tel:${phoneNumber.replace(/[^\d+]/g, "")}`;
 }
 
 export function buildPackageWhatsAppMessage(packageName?: string, customNote?: string): string {

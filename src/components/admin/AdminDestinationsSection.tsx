@@ -21,12 +21,19 @@ const FIELDS: AdminEntityField[] = [
   { name: "bestTimeToVisit", label: "Best time to visit", wide: true },
   {
     name: "image",
-    label: "Main image",
+    label: "Main image (destination card and first carousel slide)",
     type: "image",
     wide: true,
     help: "Upload a photo directly from your device.",
   },
-  { name: "imageAlt", label: "Image description (alt text)", wide: true },
+  { name: "imageAlt", label: "Main image description (alt text)", wide: true },
+  {
+    name: "gallery",
+    label: "Carousel photos",
+    type: "gallery",
+    wide: true,
+    help: "Every extra photo in the destination page carousel. Upload from your device, edit the description shown as the caption, or remove photos you no longer want.",
+  },
   {
     name: "highlights",
     label: "Highlights",

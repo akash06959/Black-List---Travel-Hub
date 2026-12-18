@@ -162,6 +162,7 @@ export function AdminCrudSection({
             disabled={!liveMode}
             onClick={() => {
               setEditing(null);
+              setError("");
               setDefaults(getDefaultValues?.() ?? {});
               setCreating(true);
             }}
@@ -216,6 +217,7 @@ export function AdminCrudSection({
                         type="button"
                         onClick={() => {
                           setEditing(record);
+                          setError("");
                           setCreating(true);
                         }}
                         className="mr-3 text-xs font-semibold text-[var(--color-primary)]"
@@ -251,6 +253,7 @@ export function AdminCrudSection({
                 onClick={() => {
                   setCreating(false);
                   setEditing(null);
+                  setError("");
                 }}
                 className="grid h-8 w-8 place-items-center rounded-full border text-sm text-[var(--color-muted)]"
                 aria-label="Close"
@@ -294,12 +297,22 @@ export function AdminCrudSection({
                 </label>
               ))}
 
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-[8px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] px-3 py-2 text-sm text-[var(--color-error)] sm:col-span-2"
+                >
+                  {error}
+                </p>
+              )}
+
               <div className="flex justify-end gap-2 sm:col-span-2">
                 <button
                   type="button"
                   onClick={() => {
                     setCreating(false);
                     setEditing(null);
+                    setError("");
                   }}
                   className="h-10 rounded-[8px] border border-[var(--color-border)] px-4 text-sm text-[var(--color-text)]"
                 >

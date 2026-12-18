@@ -167,6 +167,7 @@ export function mapDestination(
   id: string,
   data: Record<string, unknown>
 ): DestinationDoc {
+  const seed = DESTINATIONS.find((destination) => destination.slug === id);
   return {
     slug: id,
     name: readString(data.name, "Untitled destination"),
@@ -176,6 +177,9 @@ export function mapDestination(
     bestTimeToVisit: readString(data.bestTimeToVisit, "Contact us for seasonal guidance."),
     image: readString(data.image ?? data.coverImage, "/images/destinations/kerala-hero.jpg"),
     imageAlt: readString(data.imageAlt, "Travel destination"),
+    gallery: Array.isArray(data.gallery)
+      ? readGallery(data.gallery)
+      : seed?.gallery ?? [],
     highlights: readStringArray(data.highlights),
     publicationStatus: readString(data.publicationStatus, "Published"),
     featured: readBoolean(data.featured),

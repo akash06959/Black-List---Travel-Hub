@@ -29,7 +29,7 @@ export function DestinationDetailView({
   slug,
   initialDestination,
 }: DestinationDetailViewProps) {
-  const { packages, images } = useSiteContent();
+  const { packages } = useSiteContent();
   const [destination, setDestination] = useState<Destination | undefined>(
     initialDestination
   );
@@ -119,42 +119,25 @@ export function DestinationDetailView({
     (pkg) => pkg.destinationSlug === destination.slug
   );
 
-  const extraSlide = images["destination.tamil-nadu.extra"];
   const rawSlides: DestinationSlide[] = [
     {
       src: destination.image,
       alt: destination.imageAlt,
       caption: destination.tagline,
     },
-    ...destinationPackages.map((pkg) => ({
-      src: pkg.coverImage,
-      alt: pkg.coverImageAlt,
-      caption: `${pkg.destinationName} · ${pkg.name}`,
+    ...destination.gallery.map((image) => ({
+      src: image.src,
+      alt: image.alt || destination.name,
+      caption: image.alt || destination.name,
     })),
-    ...(destination.slug === "tamil-nadu"
-      ? [
-          {
-            src: extraSlide?.url || "/images/hero/hero-tamil-nadu.jpg",
-            alt:
-              extraSlide?.alt ||
-              "Shore Temple stone monument on the coast of Mahabalipuram, Tamil Nadu",
-            caption: "Mahabalipuram · Coastal Stone Heritage",
-          },
-        ]
-      : []),
   ];
 
   const seenSrcs = new Set<string>();
-  const uniqueSlides = rawSlides.filter((slide) => {
+  const carouselSlides = rawSlides.filter((slide) => {
     if (seenSrcs.has(slide.src)) return false;
     seenSrcs.add(slide.src);
     return true;
   });
-
-  const carouselSlides =
-    destination.slug === "kerala" && uniqueSlides.length > 4
-      ? [...uniqueSlides.slice(4), ...uniqueSlides.slice(0, 4)]
-      : uniqueSlides;
 
   return (
     <div className="flex min-h-screen flex-col">

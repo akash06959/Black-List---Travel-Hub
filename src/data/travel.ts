@@ -16,6 +16,11 @@ export interface Destination {
   bestTimeToVisit: string;
   image: string;
   imageAlt: string;
+  /** Additional photos shown in the destination page carousel after the main image. */
+  gallery: {
+    src: string;
+    alt: string;
+  }[];
   highlights: string[];
 }
 
@@ -101,7 +106,8 @@ export const AGENCY_INFO = {
   shortName: "Black List",
   tagline: "Your travel is our responsibility. Do travel, make memories.",
   email: "hello@blacklisttravelhub.com",
-  phone: "+91 80759 60157",
+  phone: "+91 6238-324918",
+  phones: ["+91 6238-324918", "+91 8075-960157"],
   address: "Thekkady Road, Kumily, Kerala 685509",
   officeHours: "Monday to Saturday, 9:30 AM – 6:30 PM IST",
   responseNote: "A dedicated trip curator responds within one business day.",
@@ -221,6 +227,32 @@ export const DESTINATIONS: Destination[] = [
     bestTimeToVisit: "September to March for clear coastal weather and cool hill stations.",
     image: "/images/destinations/kerala-hero.jpg",
     imageAlt: "Wooden canoes along a palm-lined Kerala backwater canal in warm afternoon light",
+    gallery: [
+      {
+        src: "/images/destinations/kerala-backwaters.jpg",
+        alt: "Private wooden houseboat gliding through golden-hour Alleppey backwaters",
+      },
+      {
+        src: "/images/packages/munnar-weekend.jpg",
+        alt: "Misty hills and tea plantations in Munnar",
+      },
+      {
+        src: "/images/packages/thekkady-wildlife.jpg",
+        alt: "Misty Periyar lake and tropical forest sanctuary in Thekkady",
+      },
+      {
+        src: "/images/packages/varkala-beaches.jpg",
+        alt: "Palm-lined red laterite cliffs overlooking Varkala beach at golden hour",
+      },
+      {
+        src: "/images/packages/kochi-heritage.jpg",
+        alt: "Fort Kochi heritage lane and Chinese fishing nets at sunset",
+      },
+      {
+        src: "/images/packages/wayanad-forest.jpg",
+        alt: "Misty emerald rainforest hills and stream in Wayanad at dawn",
+      },
+    ],
     highlights: ["Fort Kochi & Mararikulam", "Munnar & Wayanad", "Private Alleppey Houseboat"],
   },
   {
@@ -233,6 +265,12 @@ export const DESTINATIONS: Destination[] = [
     bestTimeToVisit: "October to March for temples and cultural circuits; April to June for hill stations.",
     image: "/images/destinations/tamil-nadu-temple.jpg",
     imageAlt: "Carved Dravidian stone temple colonnade in Tamil Nadu at golden hour",
+    gallery: [
+      {
+        src: "/images/hero/hero-tamil-nadu.jpg",
+        alt: "Shore Temple stone monument on the coast of Mahabalipuram, Tamil Nadu",
+      },
+    ],
     highlights: ["Madurai & Chettinad", "Mahabalipuram Coast", "Ooty & Kodaikanal"],
   },
 ];
