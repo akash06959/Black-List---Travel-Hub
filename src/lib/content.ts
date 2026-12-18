@@ -1,0 +1,396 @@
+"use client";
+
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  query,
+  where,
+} from "firebase/firestore";
+import {
+  DESTINATIONS,
+  FLEET_VEHICLES,
+  PUBLIC_PACKAGES,
+  type Destination,
+  type ItineraryDay,
+  type RegionCategory,
+  type TravelPackage,
+  type TravelStyle,
+  type VehicleOption,
+} from "@/data/travel";
+import { getFirestoreDb } from "@/lib/firebase";
+
+export interface PackageDoc extends TravelPackage {
+  publicationStatus?: string;
+  availabilityStatus?: string;
+  deleted?: boolean;
+}
+
+export interface DestinationDoc extends Destination {
+  publicationStatus?: string;
+  featured?: boolean;
+  deleted?: boolean;
+}
+
+export interface VehicleRecord extends VehicleOption {
+  description?: string;
+  features?: string[];
+  registrationNumber?: string;
+  vehicleStatus?: string;
+  driverName?: string;
+  driverContact?: string;
+  internalNotes?: string;
+  deleted?: boolean;
+}
+
+export interface SiteImageMap {
+  [key: string]: { url: string; alt?: string };
+}
+
+const TRAVEL_STYLE_VALUES: TravelStyle[] = [
+  "Family trips",
+  "Honeymoon",
+  "Adventure",
+  "Group tours",
+  "Weekend getaways",
+];
+
+const HIDDEN_PUBLICATION_STATUSES = new Set([
+  "draft",
+  "archived",
+  "unpublished",
+  "hidden",
+]);
+
+function readString(value: unknown, fallback = ""): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+function readNumber(value: unknown, fallback = 0): number {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim()) {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return fallback;
+}
+
+function readBoolean(value: unknown, fallback = false): boolean {
+  if (typeof value === "boolean") return value;
+  if (value === "true") return true;
+  if (value === "false") return false;
+  return fallback;
+}
+
+function readStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => (typeof item === "string" ? item.trim() : ""))
+    .filter(Boolean);
+}
+
+function readGallery(value: unknown): { src: string; alt: string }[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => {
+      if (typeof item === "string") return { src: item.trim(), alt: "" };
+      if (item && typeof item === "object") {
+        const record = item as Record<string, unknown>;
+        return {
+          src: readString(record.src ?? record.url),
+          alt: readString(record.alt),
+        };
+      }
+      return { src: "", alt: "" };
+    })
+    .filter((image) => image.src.length > 0);
+}
+
+function readItinerary(value: unknown): ItineraryDay[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item, index) => {
+      if (!item || typeof item !== "object") return null;
+      const record = item as Record<string, unknown>;
+      return {
+        day: readNumber(record.day, index + 1),
+        title: readString(record.title),
+        description: readString(record.description),
+      };
+    })
+    .filter((day): day is ItineraryDay => day !== null);
+}
+
+function readTravelStyle(value: unknown): TravelStyle {
+  return TRAVEL_STYLE_VALUES.includes(value as TravelStyle)
+    ? (value as TravelStyle)
+    : "Family trips";
+}
+
+function readRegion(value: unknown): RegionCategory {
+  return value === "International" ? "International" : "India";
+}
+
+export function mapPackage(id: string, data: Record<string, unknown>): PackageDoc {
+  const durationDays = readNumber(data.durationDays, 0);
+  return {
+    slug: id,
+    name: readString(data.name, "Untitled package"),
+    destinationSlug: readString(data.destinationSlug),
+    destinationName: readString(data.destinationName, "Kerala"),
+    places: readString(data.places),
+    duration: readString(data.duration, "Custom duration"),
+    durationDays,
+    startingPrice: readNumber(data.startingPrice),
+    priceDisplay: readString(data.priceDisplay, "Price on request"),
+    priceCondition: readString(data.priceCondition, "Final pricing confirmed by our team."),
+    travelStyle: readTravelStyle(data.travelStyle),
+    featured: readBoolean(data.featured),
+    coverImage: readString(data.coverImage, "/images/destinations/kerala-hero.jpg"),
+    coverImageAlt: readString(data.coverImageAlt, "Kerala travel package"),
+    gallery: readGallery(data.gallery),
+    overview: readString(data.overview ?? data.summary),
+    suitableFor: readString(data.suitableFor),
+    itinerary: readItinerary(data.itinerary),
+    inclusions: readStringArray(data.inclusions),
+    exclusions: readStringArray(data.exclusions),
+    importantInfo: readStringArray(data.importantInfo),
+    publicationStatus: readString(data.publicationStatus, "Published"),
+    availabilityStatus: readString(data.availabilityStatus, "Available"),
+    deleted: data.deleted === true,
+  };
+}
+
+export function mapDestination(
+  id: string,
+  data: Record<string, unknown>
+): DestinationDoc {
+  return {
+    slug: id,
+    name: readString(data.name, "Untitled destination"),
+    region: readRegion(data.region),
+    tagline: readString(data.tagline),
+    description: readString(data.description ?? data.shortDescription ?? data.detailedDescription),
+    bestTimeToVisit: readString(data.bestTimeToVisit, "Contact us for seasonal guidance."),
+    image: readString(data.image ?? data.coverImage, "/images/destinations/kerala-hero.jpg"),
+    imageAlt: readString(data.imageAlt, "Travel destination"),
+    highlights: readStringArray(data.highlights),
+    publicationStatus: readString(data.publicationStatus, "Published"),
+    featured: readBoolean(data.featured),
+    deleted: data.deleted === true,
+  };
+}
+
+export function mapVehicle(id: string, data: Record<string, unknown>): VehicleRecord {
+  return {
+    id,
+    name: readString(data.name, "Vehicle"),
+    modelName: readString(data.modelName, ""),
+    capacity: readString(data.capacity, data.seatingCapacity ? `${data.seatingCapacity} seats` : ""),
+    exteriorColor: readString(data.exteriorColor),
+    colorSwatch: readString(data.colorSwatch, "#F3F2EE"),
+    climate: readString(data.climate),
+    seating: readString(data.seating),
+    luggage: readString(data.luggage),
+    bestFor: readString(data.bestFor),
+    image: readString(data.image ?? data.coverImage, "/images/vehicles/traveller.jpg"),
+    imageAlt: readString(data.imageAlt, "Travel vehicle"),
+    description: readString(data.description),
+    features: readStringArray(data.features),
+    registrationNumber: readString(data.registrationNumber),
+    vehicleStatus: readString(data.vehicleStatus, "Available"),
+    driverName: readString(data.driverName),
+    driverContact: readString(data.driverContact),
+    internalNotes: readString(data.internalNotes),
+    deleted: data.deleted === true,
+  };
+}
+
+function isPublished(status: string | undefined): boolean {
+  if (!status) return true;
+  return !HIDDEN_PUBLICATION_STATUSES.has(status.trim().toLowerCase());
+}
+
+export function seedPackages(): PackageDoc[] {
+  return PUBLIC_PACKAGES.map((pkg) => ({
+    ...pkg,
+    publicationStatus: "Published",
+    availabilityStatus: "Available",
+  }));
+}
+
+export function seedDestinations(): DestinationDoc[] {
+  return DESTINATIONS.map((destination) => ({
+    ...destination,
+    publicationStatus: "Published",
+    featured: destination.slug === "kerala",
+  }));
+}
+
+export function seedVehicles(): VehicleRecord[] {
+  return FLEET_VEHICLES.map((vehicle) => ({ ...vehicle }));
+}
+
+/**
+ * Reads every package document and merges it over the seeded catalogue. A
+ * document with `deleted: true` acts as a tombstone and hides the seed record.
+ */
+export async function loadAllPackages(): Promise<PackageDoc[]> {
+  const merged = new Map<string, PackageDoc>();
+  for (const pkg of seedPackages()) merged.set(pkg.slug, pkg);
+
+  const db = getFirestoreDb();
+  if (!db) return [...merged.values()];
+
+  const snapshot = await getDocs(collection(db, "packages"));
+  for (const record of snapshot.docs) {
+    const data = record.data();
+    if (data.deleted === true) {
+      merged.delete(record.id);
+      continue;
+    }
+    merged.set(record.id, mapPackage(record.id, data));
+  }
+  return [...merged.values()];
+}
+
+export async function loadAllDestinations(): Promise<DestinationDoc[]> {
+  const merged = new Map<string, DestinationDoc>();
+  for (const destination of seedDestinations()) merged.set(destination.slug, destination);
+
+  const db = getFirestoreDb();
+  if (!db) return [...merged.values()];
+
+  const snapshot = await getDocs(collection(db, "destinations"));
+  for (const record of snapshot.docs) {
+    const data = record.data();
+    if (data.deleted === true) {
+      merged.delete(record.id);
+      continue;
+    }
+    merged.set(record.id, mapDestination(record.id, data));
+  }
+  return [...merged.values()];
+}
+
+export async function loadAllVehicles(): Promise<VehicleRecord[]> {
+  const merged = new Map<string, VehicleRecord>();
+  for (const vehicle of seedVehicles()) merged.set(vehicle.id, vehicle);
+
+  const db = getFirestoreDb();
+  if (!db) return [...merged.values()];
+
+  const snapshot = await getDocs(collection(db, "vehicles"));
+  for (const record of snapshot.docs) {
+    const data = record.data();
+    if (data.deleted === true) {
+      merged.delete(record.id);
+      continue;
+    }
+    merged.set(record.id, mapVehicle(record.id, data));
+  }
+  return [...merged.values()];
+}
+
+export async function loadSiteImages(): Promise<SiteImageMap> {
+  const db = getFirestoreDb();
+  if (!db) return {};
+
+  const snapshot = await getDocs(collection(db, "siteImages"));
+  const images: SiteImageMap = {};
+  for (const record of snapshot.docs) {
+    const data = record.data();
+    const url = readString(data.url ?? data.imageUrl);
+    if (!url) continue;
+    images[record.id] = { url, alt: readString(data.alt) };
+  }
+  return images;
+}
+
+export interface PublicContent {
+  packages: PackageDoc[];
+  destinations: DestinationDoc[];
+  vehicles: VehicleRecord[];
+  images: SiteImageMap;
+}
+
+export async function loadPublicContent(): Promise<PublicContent> {
+  const [packages, destinations, vehicles, images] = await Promise.allSettled([
+    loadAllPackages(),
+    loadAllDestinations(),
+    loadAllVehicles(),
+    loadSiteImages(),
+  ]);
+
+  return {
+    packages:
+      packages.status === "fulfilled"
+        ? packages.value.filter((pkg) => isPublished(pkg.publicationStatus))
+        : seedPackages(),
+    destinations:
+      destinations.status === "fulfilled"
+        ? destinations.value.filter((destination) => isPublished(destination.publicationStatus))
+        : seedDestinations(),
+    vehicles: vehicles.status === "fulfilled" ? vehicles.value : seedVehicles(),
+    images: images.status === "fulfilled" ? images.value : {},
+  };
+}
+
+export interface EnquiryLookup {
+  id: string;
+  [key: string]: unknown;
+}
+
+export async function findEnquiryByReference(
+  reference: string
+): Promise<EnquiryLookup | null> {
+  const typed = reference.trim();
+  if (!typed) return null;
+
+  const db = getFirestoreDb();
+  if (!db) return null;
+
+  const candidates = Array.from(new Set([typed, typed.toUpperCase()]));
+
+  for (const cleaned of candidates) {
+    if (!cleaned.includes("/")) {
+      const direct = await getDoc(doc(db, "enquiries", cleaned));
+      if (direct.exists()) return { id: direct.id, ...direct.data() };
+    }
+
+    const snapshot = await getDocs(
+      query(
+        collection(db, "enquiries"),
+        where("referenceCode", "==", cleaned),
+        limit(1)
+      )
+    );
+    if (!snapshot.empty) {
+      const record = snapshot.docs[0];
+      return { id: record.id, ...record.data() };
+    }
+  }
+
+  return null;
+}
+
+const REFERENCE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function randomCode(length: number): string {
+  let code = "";
+  for (let index = 0; index < length; index += 1) {
+    code += REFERENCE_ALPHABET[Math.floor(Math.random() * REFERENCE_ALPHABET.length)];
+  }
+  return code;
+}
+
+export function generateEnquiryReference(): string {
+  return `ENQ-${randomCode(6)}`;
+}
+
+export function generateBookingReference(): string {
+  const year = new Date().getFullYear();
+  return `BLT-${year}-${randomCode(4)}`;
+}

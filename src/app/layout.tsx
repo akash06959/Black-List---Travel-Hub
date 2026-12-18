@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import { WhatsAppFloatingButton } from "@/components/WhatsAppFloatingButton";
+import { SiteContentProvider } from "@/components/SiteContentProvider";
 import "./globals.css";
 
 const inter = Inter({
@@ -31,8 +32,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${cormorant.variable}`}>
       <body className="min-h-screen bg-[var(--color-background)] text-[var(--color-text)] antialiased">
-        {children}
-        <WhatsAppFloatingButton />
+        <SiteContentProvider>
+          {children}
+          <WhatsAppFloatingButton />
+        </SiteContentProvider>
       </body>
     </html>
   );

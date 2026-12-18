@@ -30,6 +30,8 @@ interface AdminCrudSectionProps {
   primaryLabel: string;
   overlapCheck?: boolean;
   liveMode?: boolean;
+  /** Values applied when the create form opens, such as a generated reference code. */
+  getDefaultValues?: () => Record<string, string>;
 }
 
 export function AdminCrudSection({
@@ -41,12 +43,14 @@ export function AdminCrudSection({
   primaryLabel,
   overlapCheck = false,
   liveMode = isFirebaseConfigured(),
+  getDefaultValues,
 }: AdminCrudSectionProps) {
   const [records, setRecords] = useState<AdminCollectionRecord[]>([]);
   const [loading, setLoading] = useState(liveMode);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<AdminCollectionRecord | null>(null);
   const [creating, setCreating] = useState(false);
+  const [defaults, setDefaults] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -136,7 +140,7 @@ export function AdminCrudSection({
   }
 
   const formRecord: AdminCollectionRecord =
-    editing ?? ({ id: "" } as AdminCollectionRecord);
+    editing ?? ({ id: "", ...defaults } as AdminCollectionRecord);
 
   return (
     <section className="overflow-hidden rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)]">
@@ -158,6 +162,7 @@ export function AdminCrudSection({
             disabled={!liveMode}
             onClick={() => {
               setEditing(null);
+              setDefaults(getDefaultValues?.() ?? {});
               setCreating(true);
             }}
             className="h-9 whitespace-nowrap rounded-[8px] bg-[var(--color-primary)] px-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"

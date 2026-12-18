@@ -7,18 +7,38 @@ import {
   doc,
   getDocs,
   limit,
-  orderBy,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc,
   type DocumentData,
-  type QueryConstraint,
 } from "firebase/firestore";
 import { getFirestoreDb } from "@/lib/firebase";
 
 export interface AdminCollectionRecord {
   id: string;
   [key: string]: unknown;
+}
+
+/** Tells the public site to reload Firestore content after an admin save. */
+function notifyContentUpdated(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("blt:content-updated"));
+}
+
+function timestampValue(value: unknown): number {
+  if (typeof value === "string") {
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  if (value && typeof value === "object" && "toDate" in value) {
+    const toDate = (value as { toDate: unknown }).toDate;
+    if (typeof toDate === "function") {
+      const date = (toDate as () => Date).call(value);
+      if (date instanceof Date) return date.getTime();
+    }
+  }
+  return 0;
 }
 
 export async function loadAdminCollection(
@@ -28,14 +48,33 @@ export async function loadAdminCollection(
   const db = getFirestoreDb();
   if (!db) return [];
 
-  const constraints: QueryConstraint[] = [limit(maxResults)];
-  try {
-    constraints.unshift(orderBy("updatedAt", "desc"));
-  } catch {
-    // Collection order is optional.
-  }
+  // Sorting happens in the browser because records created by the public forms
+  // may not have every timestamp field. A Firestore orderBy on a missing field
+  // silently drops those documents.
+  const snapshot = await getDocs(
+    query(collection(db, collectionName), limit(maxResults))
+  );
+  const records: AdminCollectionRecord[] = snapshot.docs.map((record) => ({
+    id: record.id,
+    ...record.data(),
+  }));
+  return records.sort(
+    (a, b) =>
+      timestampValue(b.updatedAt ?? b.createdAt) -
+      timestampValue(a.updatedAt ?? a.createdAt)
+  );
+}
 
-  const snapshot = await getDocs(query(collection(db, collectionName), ...constraints));
+export async function loadCollectionRecords(
+  collectionName: string,
+  maxResults = 500
+): Promise<AdminCollectionRecord[]> {
+  const db = getFirestoreDb();
+  if (!db) return [];
+
+  const snapshot = await getDocs(
+    query(collection(db, collectionName), limit(maxResults))
+  );
   return snapshot.docs.map((record) => ({
     id: record.id,
     ...record.data(),
@@ -53,6 +92,7 @@ export async function createAdminRecord(
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
+  notifyContentUpdated();
   return reference.id;
 }
 
@@ -67,6 +107,32 @@ export async function updateAdminRecord(
     ...values,
     updatedAt: serverTimestamp(),
   });
+  notifyContentUpdated();
+}
+
+/**
+ * Creates or replaces a record with a known document id (for example a package
+ * slug). Used by the content editors so public pages can fetch documents by
+ * slug without an extra index query.
+ */
+export async function saveAdminRecord(
+  collectionName: string,
+  id: string,
+  values: Record<string, unknown>,
+  isCreate: boolean
+): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db) throw new Error("Firebase is not configured.");
+  await setDoc(
+    doc(db, collectionName, id),
+    {
+      ...values,
+      ...(isCreate ? { createdAt: serverTimestamp() } : {}),
+      updatedAt: serverTimestamp(),
+    },
+    { merge: true }
+  );
+  notifyContentUpdated();
 }
 
 export async function deleteAdminRecord(
@@ -76,6 +142,7 @@ export async function deleteAdminRecord(
   const db = getFirestoreDb();
   if (!db) throw new Error("Firebase is not configured.");
   await deleteDoc(doc(db, collectionName, id));
+  notifyContentUpdated();
 }
 
 export function hasOverlappingTour(

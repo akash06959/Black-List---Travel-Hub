@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { PackagesBrowser } from "@/components/PackagesBrowser";
+import { PackagesPageContent } from "@/components/PackagesPageContent";
 import { LoadingState } from "@/components/FeedbackStates";
-import { DESTINATIONS, PUBLIC_PACKAGES, TRAVEL_STYLES } from "@/data/travel";
 
 export const metadata: Metadata = {
   title: "Travel Packages",
@@ -35,11 +34,7 @@ export default function PackagesPage() {
 
         <div className="mt-14">
           <Suspense fallback={<LoadingState message="Loading packages..." />}>
-            <PackagesBrowser
-              packages={PUBLIC_PACKAGES}
-              destinations={DESTINATIONS}
-              travelStyles={TRAVEL_STYLES.map((s) => s.title)}
-            />
+            <PackagesPageContent />
           </Suspense>
         </div>
       </main>

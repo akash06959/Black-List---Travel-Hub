@@ -80,7 +80,7 @@ export async function isAdminUser(uid: string): Promise<boolean> {
   if (!db) return false;
   const snapshot = await getDoc(doc(db, "admins", uid));
   if (!snapshot.exists()) return false;
-  return snapshot.data().active !== false;
+  return snapshot.data().active === true;
 }
 
 export async function loadAdminOverview(): Promise<AdminOverview> {

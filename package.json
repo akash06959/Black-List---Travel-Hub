@@ -3,12 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/generate-image-manifest.mjs --quiet",
     "dev": "next dev",
+    "prebuild": "node scripts/generate-image-manifest.mjs --quiet",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "admin:sync": "node scripts/sync-admin-credentials.mjs"
+    "admin:sync": "node scripts/sync-admin-credentials.mjs",
+    "images:list": "node scripts/generate-image-manifest.mjs"
   },
   "dependencies": {
     "firebase": "^12.9.0",

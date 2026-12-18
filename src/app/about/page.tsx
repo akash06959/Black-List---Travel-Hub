@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SecondaryButton } from "@/components/Buttons";
+import { SiteImage } from "@/components/SiteImage";
 import { WhatsAppEnquiryButton } from "@/components/WhatsAppEnquiryButton";
 import { AGENCY_INFO, AGENCY_STRENGTHS } from "@/data/travel";
 
@@ -41,11 +41,11 @@ export default function AboutPage() {
 
             <div className="lg:col-span-6">
               <div className="relative aspect-[4/3] overflow-hidden border border-[var(--color-border)] bg-[var(--color-soft-accent)] shadow-[var(--shadow-image)]">
-                <Image
-                  src="/images/about/agency-studio.jpg"
+                <SiteImage
+                  imageKey="about.hero"
+                  fallback="/images/about/agency-studio.jpg"
                   alt="Mountain highway winding through the Himalayas"
                   className="h-full w-full object-cover"
-                  fill
                   sizes="(max-width: 768px) 100vw, 50vw"
                   preload
                 />

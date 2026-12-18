@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { onAuthStateChanged, signOut } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 import { StatusBadge } from "@/components/StatusBadge";
 import {
   DESTINATIONS,
@@ -17,6 +17,7 @@ import {
   type TravelPackage,
 } from "@/data/travel";
 import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
+import { generateEnquiryReference } from "@/lib/content";
 import {
   isAdminUser,
   loadAdminOverview,
@@ -25,9 +26,15 @@ import {
 import {
   clearAdminSession,
   getAdminSession,
+  signOutFirebaseAdmin,
   type AdminSession,
 } from "@/lib/adminAuth";
 import { AdminCrudSection } from "@/components/admin/AdminCrudSection";
+import { AdminBookingsSection } from "@/components/admin/AdminBookingsSection";
+import { AdminDestinationsSection } from "@/components/admin/AdminDestinationsSection";
+import { AdminPackagesSection } from "@/components/admin/AdminPackagesSection";
+import { AdminVehiclesSection } from "@/components/admin/AdminVehiclesSection";
+import { AdminSiteImagesSection } from "@/components/admin/AdminSiteImagesSection";
 
 type AdminTab =
   | "overview"
@@ -38,6 +45,7 @@ type AdminTab =
   | "vehicles"
   | "tours"
   | "customers"
+  | "images"
   | "settings";
 
 function getInitials(name: string): string {
@@ -142,7 +150,7 @@ export default function AdminDashboardPage() {
   const [destinations] = useState<Destination[]>(DESTINATIONS);
   const [bookings] = useState<BookingRecord[]>(SAMPLE_BOOKINGS);
 
-  const isAuthorized = Boolean(adminSession);
+  const isAuthorized = Boolean(adminSession) || firebaseAdmin;
   const liveData = firebaseReady && firebaseAdmin;
 
   useEffect(() => {
@@ -217,10 +225,7 @@ export default function AdminDashboardPage() {
   function handleAdminSignOut() {
     clearAdminSession();
     setAdminSession(null);
-    const auth = getFirebaseAuth();
-    if (auth) {
-      void signOut(auth);
-    }
+    void signOutFirebaseAdmin();
     router.replace("/admin/login");
   }
 
@@ -292,6 +297,7 @@ export default function AdminDashboardPage() {
   ];
 
   const administrationNav: { key: AdminTab; label: string }[] = [
+    { key: "images", label: "Site Images" },
     { key: "settings", label: "Settings" },
   ];
 
@@ -534,6 +540,7 @@ export default function AdminDashboardPage() {
                 {activeTab === "vehicles" && "Fleet & Vehicles"}
                 {activeTab === "tours" && "Tours"}
                 {activeTab === "customers" && "Customers"}
+                {activeTab === "images" && "Website Images"}
                 {activeTab === "settings" && "Settings"}
               </h1>
               <p className={`mt-1 text-sm ${mutedCls}`}>
@@ -570,14 +577,37 @@ export default function AdminDashboardPage() {
                   <option>This year</option>
                 </select>
               )}
-              <Link
-                href="/#book-a-tour"
+              <button
+                type="button"
+                onClick={() => selectTab("bookings")}
                 className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-95"
               >
                 <span>+ New booking</span>
-              </Link>
+              </button>
             </div>
           </div>
+
+          {/* Preview / live-mode notice */}
+          {!liveData && (
+            <div className="rounded-[14px] border border-[#d6e3d8] bg-[#eef5ef] px-5 py-4 text-sm text-[#315c4b]">
+              <p className="font-semibold">Preview mode</p>
+              {firebaseReady ? (
+                <p className="mt-1">
+                  Sample records are shown and saving is disabled. To edit the live website,
+                  sign in with a Firebase administrator account that has an{" "}
+                  <code className="rounded bg-white px-1.5 py-0.5 text-xs">admins/&lt;uid&gt;</code>{" "}
+                  record with <code className="rounded bg-white px-1.5 py-0.5 text-xs">active: true</code>.
+                </p>
+              ) : (
+                <p className="mt-1">
+                  Firebase is not configured yet, so saving is disabled. Add the four{" "}
+                  <code className="rounded bg-white px-1.5 py-0.5 text-xs">NEXT_PUBLIC_FIREBASE_*</code>{" "}
+                  values to <code className="rounded bg-white px-1.5 py-0.5 text-xs">.env.local</code>,
+                  deploy the Firestore rules, and sign in with an administrator account.
+                </p>
+              )}
+            </div>
+          )}
 
           {/* OVERVIEW TAB */}
           {activeTab === "overview" && (
@@ -719,26 +749,29 @@ export default function AdminDashboardPage() {
             <AdminCrudSection
               collectionName="enquiries"
               liveMode={liveData}
+              getDefaultValues={() => ({ referenceCode: generateEnquiryReference() })}
               title="Enquiries"
               description="Review WhatsApp enquiries, update their status and retain internal notes."
               primaryLabel="Enquiry"
               previewRecords={SAMPLE_ENQUIRIES.map((enquiry) => ({
                 id: enquiry.id,
+                referenceCode: enquiry.id,
                 customerName: enquiry.customerName,
                 customerPhone: enquiry.customerPhone,
                 packageName: enquiry.packageName,
                 status: enquiry.status,
               }))}
               fields={[
+                { name: "referenceCode", label: "Enquiry number (ENQ-…)", wide: true },
                 { name: "customerName", label: "Customer name", required: true, wide: true },
+                { name: "packageName", label: "Interested package" },
+                { name: "status", label: "Enquiry status", type: "select", required: true, options: ["New", "Contacted", "Discussion", "Quoted", "Converted", "Closed"] },
                 { name: "customerEmail", label: "Email" },
                 { name: "customerPhone", label: "Phone", required: true },
-                { name: "packageName", label: "Interested package" },
                 { name: "packageId", label: "Package ID" },
                 { name: "customerId", label: "Customer ID" },
                 { name: "travelDates", label: "Preferred travel date" },
                 { name: "travellers", label: "Number of travellers", type: "number" },
-                { name: "status", label: "Enquiry status", type: "select", required: true, options: ["New", "Contacted", "Discussion", "Quoted", "Converted", "Closed"] },
                 { name: "notes", label: "Notes", type: "textarea", wide: true },
                 { name: "internalNotes", label: "Internal notes", type: "textarea", wide: true },
               ]}
@@ -746,132 +779,19 @@ export default function AdminDashboardPage() {
           )}
 
           {/* BOOKINGS TAB */}
-          {activeTab === "bookings" && (
-            <AdminCrudSection
-              collectionName="bookings"
-              liveMode={liveData}
-              title="Bookings"
-              description="Create manual bookings and track payments outside the online checkout."
-              primaryLabel="Booking"
-              previewRecords={SAMPLE_BOOKINGS.map((booking) => ({
-                id: booking.id,
-                referenceCode: booking.referenceCode,
-                customerName: booking.customerName,
-                packageName: booking.packageName,
-                travelDate: booking.departureDate,
-                travellerCount: booking.travellers,
-                bookingStatus: booking.bookingStatus,
-                paymentStatus: booking.paymentStatus,
-              }))}
-              fields={[
-                { name: "referenceCode", label: "Booking reference", required: true, wide: true },
-                { name: "customerId", label: "Customer ID", required: true },
-                { name: "customerName", label: "Customer name", required: true },
-                { name: "customerPhone", label: "Customer phone" },
-                { name: "enquiryId", label: "Associated enquiry ID" },
-                { name: "packageId", label: "Package ID", required: true },
-                { name: "packageName", label: "Package name", required: true },
-                { name: "tourId", label: "Tour ID" },
-                { name: "travellerCount", label: "Number of travellers", type: "number", required: true },
-                { name: "travelDate", label: "Travel date", type: "date", required: true },
-                { name: "agreedTotalAmount", label: "Agreed total amount", type: "number" },
-                { name: "amountReceived", label: "Amount received", type: "number" },
-                { name: "bookingStatus", label: "Booking status", type: "select", required: true, options: ["Pending Confirmation", "Confirmed", "Cancelled", "Completed"] },
-                { name: "paymentStatus", label: "Payment status", type: "select", required: true, options: ["Unpaid", "Advance Paid", "Partially Paid", "Paid"] },
-                { name: "paymentMethod", label: "Payment method" },
-                { name: "paymentDate", label: "Payment date", type: "date" },
-                { name: "internalNotes", label: "Internal notes", type: "textarea", wide: true },
-              ]}
-            />
-          )}
+          {activeTab === "bookings" && <AdminBookingsSection liveMode={liveData} />}
 
           {/* PACKAGES TAB */}
-          {activeTab === "packages" && (
-            <AdminCrudSection
-              collectionName="packages"
-              liveMode={liveData}
-              title="Package catalogue"
-              description="Manage advertised packages and keep publication and availability separate."
-              primaryLabel="Package"
-              previewRecords={PUBLIC_PACKAGES.map((pkg) => ({
-                id: pkg.slug,
-                name: pkg.name,
-                destinationName: pkg.destinationName,
-                duration: pkg.duration,
-                publicationStatus: "Published",
-                availabilityStatus: "Available",
-              }))}
-              fields={[
-                { name: "name", label: "Package name", required: true, wide: true },
-                { name: "destinationName", label: "Destination", required: true },
-                { name: "destinationId", label: "Destination ID" },
-                { name: "duration", label: "Duration", required: true },
-                { name: "summary", label: "Short description", type: "textarea", wide: true },
-                { name: "coverImage", label: "Cover image path", wide: true },
-                { name: "publicationStatus", label: "Publication", type: "select", required: true, options: ["Draft", "Published", "Unpublished"] },
-                { name: "availabilityStatus", label: "Availability", type: "select", required: true, options: ["Available", "Limited Availability", "Fully Booked", "Temporarily Unavailable"] },
-                { name: "featured", label: "Featured", type: "select", options: ["true", "false"] },
-              ]}
-            />
-          )}
+          {activeTab === "packages" && <AdminPackagesSection liveMode={liveData} />}
 
           {/* DESTINATIONS TAB */}
-          {activeTab === "destinations" && (
-            <AdminCrudSection
-              collectionName="destinations"
-              liveMode={liveData}
-              title="Destinations"
-              description="Maintain destinations shown on the public website."
-              primaryLabel="Destination"
-              previewRecords={DESTINATIONS.map((destination) => ({
-                id: destination.slug,
-                name: destination.name,
-                country: "India",
-                region: destination.region,
-                publicationStatus: "Published",
-                featured: destination.slug === "kerala",
-              }))}
-              fields={[
-                { name: "name", label: "Destination name", required: true, wide: true },
-                { name: "country", label: "Country", required: true },
-                { name: "region", label: "Region", required: true },
-                { name: "shortDescription", label: "Short description", type: "textarea", wide: true },
-                { name: "detailedDescription", label: "Detailed description", type: "textarea", wide: true },
-                { name: "coverImage", label: "Cover image path", wide: true },
-                { name: "publicationStatus", label: "Publication", type: "select", required: true, options: ["Draft", "Published", "Unpublished"] },
-                { name: "featured", label: "Featured", type: "select", options: ["true", "false"] },
-              ]}
-            />
-          )}
+          {activeTab === "destinations" && <AdminDestinationsSection liveMode={liveData} />}
 
           {/* VEHICLES TAB */}
-          {activeTab === "vehicles" && (
-            <AdminCrudSection
-              collectionName="vehicles"
-              liveMode={liveData}
-              title="Vehicles"
-              description="Maintain vehicle details, status and assignment availability."
-              primaryLabel="Vehicle"
-              previewRecords={FLEET_VEHICLES.map((vehicle) => ({
-                id: vehicle.id,
-                name: vehicle.name,
-                modelName: vehicle.modelName,
-                registrationNumber: "Not configured",
-                seatingCapacity: vehicle.capacity,
-                vehicleStatus: "Available",
-              }))}
-              fields={[
-                { name: "name", label: "Vehicle name / model", required: true, wide: true },
-                { name: "registrationNumber", label: "Registration number", required: true },
-                { name: "vehicleType", label: "Vehicle type", required: true },
-                { name: "seatingCapacity", label: "Seating capacity", type: "number", required: true },
-                { name: "driverName", label: "Driver name" },
-                { name: "driverContact", label: "Driver contact" },
-                { name: "vehicleStatus", label: "Vehicle status", type: "select", required: true, options: ["Available", "Assigned", "On Trip", "Maintenance"] },
-                { name: "internalNotes", label: "Internal notes", type: "textarea", wide: true },
-              ]}
-            />
-          )}
+          {activeTab === "vehicles" && <AdminVehiclesSection liveMode={liveData} />}
+
+          {/* SITE IMAGES TAB */}
+          {activeTab === "images" && <AdminSiteImagesSection liveMode={liveData} />}
 
           {activeTab === "tours" && (
             <AdminCrudSection

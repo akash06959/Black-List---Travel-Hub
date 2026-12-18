@@ -1,5 +1,8 @@
 "use client";
 
+import { signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
+import { getFirebaseAuth } from "@/lib/firebase";
+
 const SESSION_STORAGE_KEY = "blt_admin_session";
 const SESSION_DURATION_MS = 8 * 60 * 60 * 1000;
 
@@ -73,3 +76,28 @@ export function clearAdminSession(): void {
   if (typeof window === "undefined") return;
   window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
 }
+
+/**
+ * Authenticates against Firebase so Firestore security rules can verify the
+ * administrator. Throws when Firebase is not configured or the account does
+ * not exist / the password is wrong.
+ */
+export async function signInFirebaseAdmin(
+  email: string,
+  password: string
+): Promise<User | null> {
+  const auth = getFirebaseAuth();
+  if (!auth) return null;
+  const credential = await signInWithEmailAndPassword(
+    auth,
+    email.trim().toLowerCase(),
+    password
+  );
+  return credential.user;
+}
+
+export async function signOutFirebaseAdmin(): Promise<void> {
+  const auth = getFirebaseAuth();
+  if (auth) await signOut(auth);
+}
+

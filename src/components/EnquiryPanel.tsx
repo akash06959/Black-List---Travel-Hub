@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { generateEnquiryReference } from "@/lib/content";
 import { getFirestoreDb } from "@/lib/firebase";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { FormField } from "./FormField";
@@ -34,6 +35,7 @@ export function EnquiryPanel({
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [enquiryReference, setEnquiryReference] = useState("");
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -53,21 +55,28 @@ export function EnquiryPanel({
     setSubmitError("");
     setSubmitting(true);
 
+    const referenceCode = generateEnquiryReference();
+
     try {
       const db = getFirestoreDb();
-      if (db) {
-        await addDoc(collection(db, "enquiries"), {
-          packageSlug,
-          packageName,
-          customerName: name.trim(),
-          customerPhone: phone.trim(),
-          travelDates: travelDates.trim(),
-          travellers: Number(travellers) || 2,
-          notes: notes.trim(),
-          status: "New",
-          createdAt: serverTimestamp(),
-        });
+      if (!db) {
+        throw new Error("Firebase is not configured.");
       }
+      await addDoc(collection(db, "enquiries"), {
+        referenceCode,
+        packageSlug,
+        packageId: packageSlug,
+        packageName,
+        customerName: name.trim(),
+        customerPhone: phone.trim(),
+        travelDates: travelDates.trim(),
+        travellers: Number(travellers) || 2,
+        notes: notes.trim(),
+        status: "New",
+        source: "package-enquiry-panel",
+        createdAt: serverTimestamp(),
+      });
+      setEnquiryReference(referenceCode);
       setSubmitted(true);
     } catch {
       setSubmitError(
@@ -79,6 +88,7 @@ export function EnquiryPanel({
   }
 
   const customNote = [
+    enquiryReference ? `Enquiry number: ${enquiryReference}` : "",
     travelDates ? `Preferred dates: ${travelDates}` : "",
     travellers ? `Travellers: ${travellers}` : "",
     notes ? `Notes: ${notes}` : "",
@@ -136,6 +146,12 @@ export function EnquiryPanel({
                 </a>
                 .
               </p>
+              {enquiryReference && (
+                <p className="mt-3 border-t border-[var(--color-success-border)] pt-3">
+                  Your enquiry number is{" "}
+                  <strong className="font-mono tracking-wide">{enquiryReference}</strong>. Keep it for reference when you contact us.
+                </p>
+              )}
             </div>
           ) : (
             <>

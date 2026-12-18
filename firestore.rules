@@ -12,6 +12,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
     }
 
+    // Administrator accounts are provisioned manually in the Firebase Console.
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;
@@ -23,30 +24,49 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Catalogue content is readable by the public website. Draft, archived and
+    // deleted records are filtered out in the client so the site can reflect an
+    // admin's changes immediately after saving.
     match /packages/{packageId} {
-      allow read: if resource.data.status == "Published" || isAdmin();
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /destinations/{destinationId} {
-      allow read: if resource.data.status == "Published" || isAdmin();
+      allow read: if true;
       allow write: if isAdmin();
     }
 
+    match /vehicles/{vehicleId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Editable images on the marketing pages, keyed by a stable slot name.
+    match /siteImages/{imageKey} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Enquiries arrive from the public forms, so creating one is open to
+    // anonymous visitors. Reading and updating them is restricted to admins.
     match /enquiries/{enquiryId} {
-      allow create: if (
-        (!signedIn() || request.auth != null)
-        && request.resource.data.keys().hasOnly([
+      allow create: if isAdmin() || (
+        request.resource.data.keys().hasOnly([
+          "referenceCode",
           "packageSlug",
           "packageName",
           "packageId",
           "customerName",
           "customerEmail",
           "customerPhone",
+          "customerId",
           "travelDates",
           "travellers",
           "notes",
+          "internalNotes",
           "status",
+          "source",
           "userId",
           "createdAt",
           "updatedAt"
@@ -60,10 +80,28 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Bookings are created and maintained by administrators from the enquiry
+    // workflow. Customers can only see bookings linked to their own account.
     match /bookings/{bookingId} {
       allow read: if isAdmin()
         || (signedIn() && resource.data.userId == request.auth.uid);
       allow write: if isAdmin();
+    }
+
+    match /customers/{customerId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /tours/{tourId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /activityLogs/{logId} {
+      allow read, write: if isAdmin();
     }
   }
 }

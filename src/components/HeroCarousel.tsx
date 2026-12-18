@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
+import { useSiteContent } from "./SiteContentProvider";
 
 export interface HeroSlide {
   id: string;
@@ -12,6 +13,8 @@ export interface HeroSlide {
   description: string;
   image: string;
   imageAlt: string;
+  /** Optional key in the admin-managed siteImages collection. */
+  imageKey?: string;
 }
 
 interface HeroCarouselProps {
@@ -21,11 +24,19 @@ interface HeroCarouselProps {
 const AUTOPLAY_INTERVAL_MS = 6500;
 
 export function HeroCarousel({ slides }: HeroCarouselProps) {
+  const { images } = useSiteContent();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [isTabVisible, setIsTabVisible] = useState(true);
 
-  const total = slides.length;
+  const resolvedSlides = slides.map((slide) => {
+    if (!slide.imageKey) return slide;
+    const override = images[slide.imageKey];
+    if (!override) return slide;
+    return { ...slide, image: override.url, imageAlt: override.alt || slide.imageAlt };
+  });
+
+  const total = resolvedSlides.length;
 
   const handleManualNext = useCallback(() => {
     setActiveIndex((prev) => (prev + 1) % total);
@@ -63,7 +74,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
     }
   }
 
-  const current = slides[activeIndex];
+  const current = resolvedSlides[activeIndex];
 
   return (
     <section
@@ -75,7 +86,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
       className="relative h-[100svh] min-h-[620px] w-full overflow-hidden bg-[var(--color-hero-bg)]"
     >
       {/* Background destination photographs */}
-      {slides.map((slide, index) => {
+      {resolvedSlides.map((slide, index) => {
         const isActive = index === activeIndex;
         return (
           <div
@@ -161,7 +172,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
           </div>
 
           <div className="flex flex-1 gap-3 sm:gap-5">
-            {slides.map((slide, index) => {
+            {resolvedSlides.map((slide, index) => {
               const isActive = index === activeIndex;
               return (
                 <button

@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { FormField } from "@/components/FormField";
 import { WhatsAppEnquiryButton } from "@/components/WhatsAppEnquiryButton";
 import { AGENCY_INFO } from "@/data/travel";
+import { generateEnquiryReference } from "@/lib/content";
 import { getFirestoreDb } from "@/lib/firebase";
 
 export default function ContactPage() {
@@ -17,6 +18,8 @@ export default function ContactPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [enquiryReference, setEnquiryReference] = useState("");
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -35,22 +38,33 @@ export default function ContactPage() {
     }
 
     setErrors({});
+    setSubmitError("");
     setSubmitting(true);
+
+    const referenceCode = generateEnquiryReference();
 
     try {
       const db = getFirestoreDb();
-      if (db) {
-        await addDoc(collection(db, "enquiries"), {
-          packageName: "General Trip Enquiry",
-          customerName: name.trim(),
-          customerEmail: email.trim(),
-          customerPhone: phone.trim(),
-          notes: message.trim(),
-          status: "New",
-          createdAt: serverTimestamp(),
-        });
+      if (!db) {
+        throw new Error("Firebase is not configured.");
       }
+      await addDoc(collection(db, "enquiries"), {
+        referenceCode,
+        packageName: "General Trip Enquiry",
+        customerName: name.trim(),
+        customerEmail: email.trim(),
+        customerPhone: phone.trim(),
+        notes: message.trim(),
+        status: "New",
+        source: "contact-form",
+        createdAt: serverTimestamp(),
+      });
+      setEnquiryReference(referenceCode);
       setSubmitted(true);
+    } catch {
+      setSubmitError(
+        "We could not send the form right now. Please message us on WhatsApp or call the office instead."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -130,6 +144,12 @@ export default function ContactPage() {
                   <p className="mt-1">
                     Your enquiry has been received. Our team will respond during office hours ({AGENCY_INFO.officeHours}).
                   </p>
+                  {enquiryReference && (
+                    <p className="mt-3 border-t border-[var(--color-success-border)] pt-3">
+                      Your enquiry number is{" "}
+                      <strong className="font-mono tracking-wide">{enquiryReference}</strong>. Keep it for reference when you contact us.
+                    </p>
+                  )}
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
@@ -171,6 +191,11 @@ export default function ContactPage() {
                     error={errors.message}
                     placeholder="Where would you like to go, approximate dates, and number of travellers?"
                   />
+                  {submitError && (
+                    <p role="alert" className="text-xs font-medium text-[var(--color-error)]">
+                      {submitError}
+                    </p>
+                  )}
                   <button
                     type="submit"
                     disabled={submitting}

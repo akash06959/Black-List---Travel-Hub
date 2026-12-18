@@ -2,12 +2,15 @@
 
 import { useState, type FormEvent } from "react";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
-import { AGENCY_INFO, PUBLIC_PACKAGES } from "@/data/travel";
+import { AGENCY_INFO } from "@/data/travel";
+import { useSiteContent } from "@/components/SiteContentProvider";
+import { generateEnquiryReference } from "@/lib/content";
 import { getFirestoreDb } from "@/lib/firebase";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export function HomeBookingSection() {
-  const [selectedPackage, setSelectedPackage] = useState(PUBLIC_PACKAGES[0]?.slug ?? "");
+  const { packages } = useSiteContent();
+  const [selectedPackage, setSelectedPackage] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -17,8 +20,10 @@ export function HomeBookingSection() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [enquiryReference, setEnquiryReference] = useState("");
 
-  const chosenPkg = PUBLIC_PACKAGES.find((p) => p.slug === selectedPackage);
+  const activeSlug = selectedPackage || packages[0]?.slug || "";
+  const chosenPkg = packages.find((p) => p.slug === activeSlug);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -29,24 +34,30 @@ export function HomeBookingSection() {
       return;
     }
 
+    const referenceCode = generateEnquiryReference();
+
     setSubmitting(true);
     try {
       const db = getFirestoreDb();
-      if (db) {
-        await addDoc(collection(db, "enquiries"), {
-          customerName: name.trim(),
-          customerEmail: email.trim(),
-          customerPhone: phone.trim(),
-          packageSlug: selectedPackage,
-          packageName: chosenPkg?.name ?? "Custom Kerala Trip",
-          travelDates: travelDate.trim() || "Flexible",
-          travellers: Number(travellers) || 2,
-          notes: message.trim(),
-          status: "New",
-          source: "homepage-inline-form",
-          createdAt: serverTimestamp(),
-        });
+      if (!db) {
+        throw new Error("Firebase is not configured.");
       }
+      await addDoc(collection(db, "enquiries"), {
+        referenceCode,
+        customerName: name.trim(),
+        customerEmail: email.trim(),
+        customerPhone: phone.trim(),
+        packageSlug: activeSlug,
+        packageId: activeSlug,
+        packageName: chosenPkg?.name ?? "Custom Kerala Trip",
+        travelDates: travelDate.trim() || "Flexible",
+        travellers: Number(travellers) || 2,
+        notes: message.trim(),
+        status: "New",
+        source: "homepage-inline-form",
+        createdAt: serverTimestamp(),
+      });
+      setEnquiryReference(referenceCode);
       setSubmitted(true);
     } catch {
       setError("Could not save right now. Please message us on WhatsApp or call directly.");
@@ -110,11 +121,18 @@ export function HomeBookingSection() {
                   <p className="mt-1">
                     We have noted your request for <strong>{chosenPkg?.name ?? "your Kerala trip"}</strong> and will get back to you shortly.
                   </p>
+                  {enquiryReference && (
+                    <p className="mt-3 border-t border-[var(--color-success-border)] pt-3">
+                      Your enquiry number is{" "}
+                      <strong className="font-mono tracking-wide">{enquiryReference}</strong>. Share it with us on call or WhatsApp so we can pull up your trip immediately.
+                    </p>
+                  )}
                 </div>
                 <button
                   type="button"
                   onClick={() => {
                     setSubmitted(false);
+                    setEnquiryReference("");
                     setName("");
                     setEmail("");
                     setPhone("");
@@ -134,11 +152,11 @@ export function HomeBookingSection() {
                   </label>
                   <select
                     id="home-tour"
-                    value={selectedPackage}
+                    value={activeSlug}
                     onChange={(e) => setSelectedPackage(e.target.value)}
                     className="mt-2 min-h-[46px] w-full rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-background)] px-3.5 text-sm text-[var(--color-text)] transition-colors duration-200 placeholder:text-[var(--color-placeholder)] hover:border-[var(--color-accent-soft)] focus:border-[var(--color-accent)] focus:outline-none"
                   >
-                    {PUBLIC_PACKAGES.map((pkg) => (
+                    {packages.map((pkg) => (
                       <option key={pkg.slug} value={pkg.slug}>
                         {pkg.name} ({pkg.duration})
                       </option>

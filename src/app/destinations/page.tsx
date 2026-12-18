@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { DestinationsBrowser } from "@/components/DestinationsBrowser";
-import { DESTINATIONS } from "@/data/travel";
+import { DestinationsPageContent } from "@/components/DestinationsPageContent";
 
 export const metadata: Metadata = {
   title: "Destinations",
@@ -32,7 +31,7 @@ export default function DestinationsPage() {
         </div>
 
         <div className="mt-14">
-          <DestinationsBrowser destinations={DESTINATIONS} />
+          <DestinationsPageContent />
         </div>
       </main>
 

@@ -22,42 +22,65 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Administrator login
 
-The operations panel at `/admin` redirects to `/admin/login` until an administrator signs in. Local credentials are stored in `.env.local`:
+The operations panel at `/admin` redirects to `/admin/login` until an administrator signs in.
 
-```text
-ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=choose-a-strong-password
-```
+Live editing uses **Firebase Authentication** so Firestore security rules can verify the administrator:
 
-After editing `ADMIN_EMAIL` or `ADMIN_PASSWORD`, run:
+1. In the Firebase Console, open **Authentication → Sign-in method** and enable **Email/Password**.
+2. Under **Authentication → Users**, create an account for each administrator.
+3. Copy the new user's UID and create a Firestore document at `admins/{uid}`:
 
-```bash
-npm run admin:sync
-```
+   ```text
+   admins/{firebase-auth-user-id}
+     active: true
+     createdAt: <server timestamp>
+   ```
 
-This updates `NEXT_PUBLIC_ADMIN_EMAIL` and the hashed `NEXT_PUBLIC_ADMIN_PASSWORD_HASH` used by the browser login form. Sessions are kept in `sessionStorage` for 8 hours and end when the tab is closed or the user signs out.
+4. Sign in at `/admin/login` with that email and password.
 
-Because this project uses static export (`output: "export"`), this is a client-side gate for the admin interface, not a server-side security boundary. Protect real data with Firebase Authentication and Firestore rules as described below.
+Only accounts with an active `admins/{uid}` record can save changes. Without one, the panel opens in **preview mode**: sample records are shown and all save, edit and delete actions are disabled.
 
-## Firebase and administrator access
+The legacy `ADMIN_EMAIL` / `ADMIN_PASSWORD` values in `.env.local` are still accepted as a client-side preview gate (they are hashed into `NEXT_PUBLIC_ADMIN_EMAIL` and `NEXT_PUBLIC_ADMIN_PASSWORD_HASH` by `npm run admin:sync`), but they do **not** grant live write access.
+
+Because this project uses static export (`output: "export"`), the login screen is client-side. Firestore rules are the real security boundary.
+
+## Firebase setup
 
 Copy `.env.example` to `.env.local` and add the project Firebase web configuration.
 
-Administrator access is controlled by the `admins/{uid}` Firestore document. Create it only in the Firebase Console or through a trusted server-side process:
-
-```text
-admins/{firebase-auth-user-id}
-  active: true
-  createdAt: <server timestamp>
-```
-
-Do not add role fields to a public customer profile. The client only checks this separate administrator record, and `firestore.rules` enforces the same restriction for reads and writes.
-
-Deploy the rules with:
+Deploy the Firestore rules whenever they change:
 
 ```bash
-firebase deploy --only firestore:rules
+firebase deploy --only firestore:rules --project <your-firebase-project-id>
 ```
+
+If you have not linked a project yet, run `firebase use --add` once, or paste the contents of `firestore.rules` into **Firestore → Rules** in the Firebase Console and publish.
+
+The rules allow the public website to read packages, destinations, vehicles and the editable marketing images. Writes require an active administrator. Enquiries can be created anonymously by the public forms.
+
+## Editing website content
+
+Everything on the public website can be managed from `/admin` after signing in with a Firebase administrator account:
+
+- **Packages** — create packages, edit prices, itinerary, inclusions, gallery images and publication status. New packages open at `/packages/view?slug=...`; packages included in the original catalogue keep their pretty URLs.
+- **Destinations** — edit text, highlights, photos and publication status.
+- **Vehicles** — edit fleet details, photos, status and internal driver notes.
+- **Site Images** — every homepage and information-page image that is not part of a package, destination or vehicle record, labelled by the section it appears in.
+- **Bookings** — create a manual booking by entering the customer's enquiry number (`ENQ-XXXXXX`). Customer details and the requested trip load automatically; then set the package, vehicle, travel date and agreed price before saving. Existing bookings can be edited or deleted.
+- **Enquiries, tours, customers and settings** — existing record editors, also backed by Firestore.
+
+Images are entered as URLs or paths only - for example `https://example.com/photo.jpg` or `/images/hero/hero-kashmir.jpg`. No file upload or Firebase Storage bucket is required.
+
+### Adding a new image
+
+Images stay in the repository, so adding one needs a deploy (Firebase Storage uploads require a paid Blaze plan with a payment method):
+
+1. Save the file under `public/images/<section>/`, for example `public/images/hero/hero-new.jpg`.
+2. Run `npm run images:list`. It prints every image that exists and writes `public/images-manifest.json`.
+3. `npm run build` and deploy. The manifest is generated automatically during `npm run dev` and `npm run build`.
+4. In `/admin` → **Site Images**, pick the file from the "Use an image already on the website" dropdown, or paste the path. The **Copy path** button copies it for reuse in a package, destination or vehicle record.
+
+Public pages read the live Firestore records on load and fall back to the bundled catalogue in `src/data/travel.ts` when Firebase is unavailable.
 
 ## Learn More
 

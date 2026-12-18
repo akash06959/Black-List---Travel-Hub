@@ -1,16 +1,18 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { TravelPackage } from "@/data/travel";
+import { packageHref } from "@/lib/links";
 
 interface PackageCardProps {
   pkg: TravelPackage;
 }
 
 export function PackageCard({ pkg }: PackageCardProps) {
+  const href = packageHref(pkg.slug);
   return (
     <article className="group flex h-full flex-col overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)] transition-all duration-500 hover:-translate-y-1 hover:border-[var(--color-accent-soft)] hover:shadow-[var(--shadow-card)]">
       <Link
-        href={`/packages/${pkg.slug}`}
+        href={href}
         className="relative block aspect-[4/3] w-full overflow-hidden bg-[var(--color-section-warm)]"
       >
         <Image
@@ -37,7 +39,7 @@ export function PackageCard({ pkg }: PackageCardProps) {
 
         <h3 className="mt-4 text-[28px] font-normal leading-[1.12] text-[var(--color-text)]">
           <Link
-            href={`/packages/${pkg.slug}`}
+            href={href}
             className="transition-colors duration-300 hover:text-[var(--color-accent)]"
           >
             {pkg.name}
@@ -55,7 +57,7 @@ export function PackageCard({ pkg }: PackageCardProps) {
               </p>
             </div>
             <Link
-              href={`/packages/${pkg.slug}`}
+              href={href}
               className="editorial-link pb-1 text-[var(--color-text)] transition-colors duration-300 hover:text-[var(--color-accent)]"
             >
               View

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Destination } from "@/data/travel";
+import { destinationHref } from "@/lib/links";
 
 interface DestinationCardProps {
   destination: Destination;
@@ -9,7 +10,7 @@ interface DestinationCardProps {
 export function DestinationCard({ destination }: DestinationCardProps) {
   return (
     <Link
-      href={`/destinations/${destination.slug}`}
+      href={destinationHref(destination.slug)}
       className="group flex h-full flex-col overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)] transition-all duration-500 hover:-translate-y-1 hover:border-[var(--color-accent-soft)] hover:shadow-[var(--shadow-card)]"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--color-soft-accent)]">
