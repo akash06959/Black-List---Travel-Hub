@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { AGENCY_INFO } from "@/data/travel";
 import { useSiteContent } from "@/components/SiteContentProvider";
 import { generateEnquiryReference } from "@/lib/content";
@@ -42,8 +42,7 @@ export function HomeBookingSection() {
       if (!db) {
         throw new Error("Firebase is not configured.");
       }
-      await addDoc(collection(db, "enquiries"), {
-        referenceCode,
+      await setDoc(doc(db, "enquiries", referenceCode), {
         customerName: name.trim(),
         customerEmail: email.trim(),
         customerPhone: phone.trim(),
@@ -54,12 +53,12 @@ export function HomeBookingSection() {
         travellers: Number(travellers) || 2,
         notes: message.trim(),
         status: "New",
-        source: "homepage-inline-form",
         createdAt: serverTimestamp(),
       });
       setEnquiryReference(referenceCode);
       setSubmitted(true);
-    } catch {
+    } catch (err) {
+      console.error("Failed to save enquiry:", err);
       setError("Could not save right now. Please message us on WhatsApp or call directly.");
     } finally {
       setSubmitting(false);

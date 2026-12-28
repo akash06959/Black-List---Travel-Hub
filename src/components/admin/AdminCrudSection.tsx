@@ -12,13 +12,33 @@ import {
 } from "@/lib/adminCollections";
 import { EmptyState } from "@/components/FeedbackStates";
 
+export interface AdminFieldOption {
+  label: string;
+  value: string;
+  /** Values applied to other fields when this option is selected. */
+  autofill?: Record<string, string>;
+}
+
 export interface AdminField {
   name: string;
   label: string;
   type?: "text" | "number" | "date" | "textarea" | "select";
   required?: boolean;
-  options?: string[];
+  options?: Array<string | AdminFieldOption>;
+  placeholder?: string;
+  /** Minimum value for date inputs (YYYY-MM-DD). */
+  min?: string;
+  /** Copy this field's value into other fields when the record is saved. */
+  copyTo?: string[];
   wide?: boolean;
+}
+
+function fieldOptions(field: AdminField): AdminFieldOption[] {
+  return (field.options ?? []).map((option) =>
+    typeof option === "string"
+      ? { label: option, value: option }
+      : option
+  );
 }
 
 interface AdminCrudSectionProps {
@@ -30,6 +50,8 @@ interface AdminCrudSectionProps {
   primaryLabel: string;
   overlapCheck?: boolean;
   liveMode?: boolean;
+  /** Allow creating new records from the admin panel. */
+  allowCreate?: boolean;
   /** Values applied when the create form opens, such as a generated reference code. */
   getDefaultValues?: () => Record<string, string>;
 }
@@ -43,6 +65,7 @@ export function AdminCrudSection({
   primaryLabel,
   overlapCheck = false,
   liveMode = isFirebaseConfigured(),
+  allowCreate = true,
   getDefaultValues,
 }: AdminCrudSectionProps) {
   const [records, setRecords] = useState<AdminCollectionRecord[]>([]);
@@ -50,7 +73,7 @@ export function AdminCrudSection({
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<AdminCollectionRecord | null>(null);
   const [creating, setCreating] = useState(false);
-  const [defaults, setDefaults] = useState<Record<string, string>>({});
+  const [formValues, setFormValues] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -92,6 +115,37 @@ export function AdminCrudSection({
     JSON.stringify(record).toLowerCase().includes(search.toLowerCase())
   );
 
+  function initialFormValues(record: AdminCollectionRecord | null): Record<string, string> {
+    const values: Record<string, string> = {};
+    const defaults = record ? {} : getDefaultValues?.() ?? {};
+    fields.forEach((field) => {
+      const options = fieldOptions(field);
+      const raw =
+        record && field.name === "referenceCode" && !record[field.name]
+          ? record.id
+          : record
+            ? record[field.name]
+            : defaults[field.name];
+      if (typeof raw === "string" || typeof raw === "number" || typeof raw === "boolean") {
+        values[field.name] = String(raw);
+      } else if (field.type === "select" && !field.placeholder) {
+        values[field.name] = options[0]?.value ?? "";
+      } else {
+        values[field.name] = "";
+      }
+    });
+    return values;
+  }
+
+  function handleFieldChange(field: AdminField, value: string) {
+    const selected = fieldOptions(field).find((option) => option.value === value);
+    setFormValues((current) => {
+      const next = { ...current, [field.name]: value };
+      if (selected?.autofill) Object.assign(next, selected.autofill);
+      return next;
+    });
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -100,6 +154,9 @@ export function AdminCrudSection({
       const value = String(form.get(field.name) ?? "").trim();
       values[field.name] =
         field.type === "number" && value ? Number(value) : value;
+      field.copyTo?.forEach((target) => {
+        values[target] = values[field.name];
+      });
     });
 
     if (overlapCheck && hasOverlappingTour(records, values, editing?.id)) {
@@ -139,9 +196,6 @@ export function AdminCrudSection({
     }
   }
 
-  const formRecord: AdminCollectionRecord =
-    editing ?? ({ id: "", ...defaults } as AdminCollectionRecord);
-
   return (
     <section className="overflow-hidden rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)]">
       <div className="flex flex-col justify-between gap-3 border-b border-[var(--color-border)] px-5 py-4 sm:flex-row sm:items-center">
@@ -157,19 +211,21 @@ export function AdminCrudSection({
             placeholder="Search"
             className="h-9 w-full rounded-[8px] border border-[var(--color-border)] px-3 text-sm text-[var(--color-text)] sm:w-44"
           />
-          <button
-            type="button"
-            disabled={!liveMode}
-            onClick={() => {
-              setEditing(null);
-              setError("");
-              setDefaults(getDefaultValues?.() ?? {});
-              setCreating(true);
-            }}
-            className="h-9 whitespace-nowrap rounded-[8px] bg-[var(--color-primary)] px-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            + {primaryLabel}
-          </button>
+          {allowCreate && (
+            <button
+              type="button"
+              disabled={!liveMode}
+              onClick={() => {
+                setEditing(null);
+                setError("");
+                setFormValues(initialFormValues(null));
+                setCreating(true);
+              }}
+              className="h-9 whitespace-nowrap rounded-[8px] bg-[var(--color-primary)] px-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              + {primaryLabel}
+            </button>
+          )}
         </div>
       </div>
 
@@ -208,7 +264,11 @@ export function AdminCrudSection({
                 <tr key={record.id} className="hover:bg-[var(--color-background)]">
                   {fields.slice(0, 4).map((field, index) => (
                     <td key={field.name} className={`px-5 py-3 ${index === 0 ? "font-medium text-[var(--color-text)]" : "text-[var(--color-muted)]"}`}>
-                      {String(record[field.name] ?? "—")}
+                      {String(
+                        (field.name === "referenceCode" && !record[field.name]
+                          ? record.id
+                          : record[field.name]) ?? "—"
+                      )}
                     </td>
                   ))}
                   {liveMode && (
@@ -218,6 +278,7 @@ export function AdminCrudSection({
                         onClick={() => {
                           setEditing(record);
                           setError("");
+                          setFormValues(initialFormValues(record));
                           setCreating(true);
                         }}
                         className="mr-3 text-xs font-semibold text-[var(--color-primary)]"
@@ -263,39 +324,53 @@ export function AdminCrudSection({
             </div>
 
             <form onSubmit={handleSubmit} className="mt-5 grid gap-4 sm:grid-cols-2">
-              {fields.map((field) => (
-                <label key={field.name} className={field.wide ? "sm:col-span-2" : ""}>
-                  <span className="mb-1 block text-xs font-medium text-[var(--color-muted)]">{field.label}</span>
-                  {field.type === "textarea" ? (
-                    <textarea
-                      name={field.name}
-                      required={field.required}
-                      defaultValue={String(formRecord[field.name] ?? "")}
-                      rows={3}
-                      className="w-full rounded-[8px] border border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-text)]"
-                    />
-                  ) : field.type === "select" ? (
-                    <select
-                      name={field.name}
-                      required={field.required}
-                      defaultValue={String(formRecord[field.name] ?? field.options?.[0] ?? "")}
-                      className="h-10 w-full rounded-[8px] border border-[var(--color-border)] px-3 text-sm text-[var(--color-text)]"
-                    >
-                      {field.options?.map((option) => (
-                        <option key={option} value={option}>{option}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    <input
-                      type={field.type ?? "text"}
-                      name={field.name}
-                      required={field.required}
-                      defaultValue={String(formRecord[field.name] ?? "")}
-                      className="h-10 w-full rounded-[8px] border border-[var(--color-border)] px-3 text-sm text-[var(--color-text)]"
-                    />
-                  )}
-                </label>
-              ))}
+              {fields.map((field) => {
+                const options = fieldOptions(field);
+                const currentValue = formValues[field.name] ?? "";
+                return (
+                  <label key={field.name} className={field.wide ? "sm:col-span-2" : ""}>
+                    <span className="mb-1 block text-xs font-medium text-[var(--color-muted)]">{field.label}</span>
+                    {field.type === "textarea" ? (
+                      <textarea
+                        name={field.name}
+                        required={field.required}
+                        value={currentValue}
+                        onChange={(event) => handleFieldChange(field, event.target.value)}
+                        rows={3}
+                        className="w-full rounded-[8px] border border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-text)]"
+                      />
+                    ) : field.type === "select" ? (
+                      <select
+                        name={field.name}
+                        required={field.required}
+                        value={currentValue}
+                        onChange={(event) => handleFieldChange(field, event.target.value)}
+                        className="h-10 w-full rounded-[8px] border border-[var(--color-border)] px-3 text-sm text-[var(--color-text)]"
+                      >
+                        {field.placeholder && (
+                          <option value="">{field.placeholder}</option>
+                        )}
+                        {currentValue && !options.some((option) => option.value === currentValue) && (
+                          <option value={currentValue}>{currentValue}</option>
+                        )}
+                        {options.map((option) => (
+                          <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type={field.type ?? "text"}
+                        name={field.name}
+                        required={field.required}
+                        min={field.min}
+                        value={currentValue}
+                        onChange={(event) => handleFieldChange(field, event.target.value)}
+                        className="h-10 w-full rounded-[8px] border border-[var(--color-border)] px-3 text-sm text-[var(--color-text)]"
+                      />
+                    )}
+                  </label>
+                );
+              })}
 
               {error && (
                 <p

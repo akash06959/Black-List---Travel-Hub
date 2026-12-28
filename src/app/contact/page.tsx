@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { FormField } from "@/components/FormField";
@@ -49,20 +49,19 @@ export default function ContactPage() {
       if (!db) {
         throw new Error("Firebase is not configured.");
       }
-      await addDoc(collection(db, "enquiries"), {
-        referenceCode,
+      await setDoc(doc(db, "enquiries", referenceCode), {
         packageName: "General Trip Enquiry",
         customerName: name.trim(),
         customerEmail: email.trim(),
         customerPhone: phone.trim(),
         notes: message.trim(),
         status: "New",
-        source: "contact-form",
         createdAt: serverTimestamp(),
       });
       setEnquiryReference(referenceCode);
       setSubmitted(true);
-    } catch {
+    } catch (err) {
+      console.error("Failed to save enquiry:", err);
       setSubmitError(
         "We could not send the form right now. Please message us on WhatsApp or call the office instead."
       );

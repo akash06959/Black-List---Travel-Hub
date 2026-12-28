@@ -5,19 +5,17 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { StatusBadge } from "@/components/StatusBadge";
+import { useSiteContent } from "@/components/SiteContentProvider";
 import {
   DESTINATIONS,
   FLEET_VEHICLES,
-  PUBLIC_PACKAGES,
   SAMPLE_BOOKINGS,
   SAMPLE_ENQUIRIES,
   type BookingRecord,
   type Destination,
   type EnquiryRecord,
-  type TravelPackage,
 } from "@/data/travel";
 import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
-import { generateEnquiryReference } from "@/lib/content";
 import {
   isAdminUser,
   loadAdminOverview,
@@ -144,8 +142,8 @@ export default function AdminDashboardPage() {
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [overviewError, setOverviewError] = useState("");
 
+  const { packages } = useSiteContent();
   const [enquiries] = useState<EnquiryRecord[]>(SAMPLE_ENQUIRIES);
-  const [packages] = useState<TravelPackage[]>(PUBLIC_PACKAGES);
   const [destinations] = useState<Destination[]>(DESTINATIONS);
   const [bookings] = useState<BookingRecord[]>(SAMPLE_BOOKINGS);
 
@@ -268,6 +266,21 @@ export default function AdminDashboardPage() {
     { key: "images", label: "Site Images" },
     { key: "settings", label: "Settings" },
   ];
+
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+  const packageNameOptions = packages.map((pkg) => ({
+    label: pkg.duration ? `${pkg.name} (${pkg.duration})` : pkg.name,
+    value: pkg.name,
+    autofill: { packageId: pkg.slug },
+  }));
+
+  const packageIdOptions = packages.map((pkg) => ({
+    label: `${pkg.name} (${pkg.slug})`,
+    value: pkg.slug,
+    autofill: { packageName: pkg.name },
+  }));
 
   const sidebarContent: ReactNode = (
     <div className="flex h-full flex-col px-3.5 py-4">
@@ -666,9 +679,9 @@ export default function AdminDashboardPage() {
             <AdminCrudSection
               collectionName="enquiries"
               liveMode={liveData}
-              getDefaultValues={() => ({ referenceCode: generateEnquiryReference() })}
+              allowCreate={false}
               title="Enquiries"
-              description="Review WhatsApp enquiries, update their status and retain internal notes."
+              description="Review enquiries from the website and WhatsApp, update their status and retain internal notes."
               primaryLabel="Enquiry"
               previewRecords={SAMPLE_ENQUIRIES.map((enquiry) => ({
                 id: enquiry.id,
@@ -681,13 +694,13 @@ export default function AdminDashboardPage() {
               fields={[
                 { name: "referenceCode", label: "Enquiry number (ENQ-…)", wide: true },
                 { name: "customerName", label: "Customer name", required: true, wide: true },
-                { name: "packageName", label: "Interested package" },
+                { name: "packageName", label: "Interested package", type: "select", options: packageNameOptions, placeholder: "Select a package" },
                 { name: "status", label: "Enquiry status", type: "select", required: true, options: ["New", "Contacted", "Discussion", "Quoted", "Converted", "Closed"] },
                 { name: "customerEmail", label: "Email" },
                 { name: "customerPhone", label: "Phone", required: true },
-                { name: "packageId", label: "Package ID" },
+                { name: "packageId", label: "Package ID", type: "select", options: packageIdOptions, placeholder: "Select a package", copyTo: ["packageSlug"] },
                 { name: "customerId", label: "Customer ID" },
-                { name: "travelDates", label: "Preferred travel date" },
+                { name: "travelDates", label: "Preferred travel date", type: "date", min: todayIso },
                 { name: "travellers", label: "Number of travellers", type: "number" },
                 { name: "notes", label: "Notes", type: "textarea", wide: true },
                 { name: "internalNotes", label: "Internal notes", type: "textarea", wide: true },
@@ -720,7 +733,7 @@ export default function AdminDashboardPage() {
               overlapCheck
               fields={[
                 { name: "name", label: "Tour name", required: true, wide: true },
-                { name: "packageId", label: "Associated package ID", required: true },
+                { name: "packageId", label: "Associated package ID", type: "select", required: true, options: packageIdOptions, placeholder: "Select a package" },
                 { name: "departureDate", label: "Departure date", type: "date", required: true },
                 { name: "returnDate", label: "Return date", type: "date", required: true },
                 { name: "departureLocation", label: "Departure location", required: true },

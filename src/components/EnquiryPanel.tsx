@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { generateEnquiryReference } from "@/lib/content";
 import { getFirestoreDb } from "@/lib/firebase";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -62,8 +62,7 @@ export function EnquiryPanel({
       if (!db) {
         throw new Error("Firebase is not configured.");
       }
-      await addDoc(collection(db, "enquiries"), {
-        referenceCode,
+      await setDoc(doc(db, "enquiries", referenceCode), {
         packageSlug,
         packageId: packageSlug,
         packageName,
@@ -73,12 +72,12 @@ export function EnquiryPanel({
         travellers: Number(travellers) || 2,
         notes: notes.trim(),
         status: "New",
-        source: "package-enquiry-panel",
         createdAt: serverTimestamp(),
       });
       setEnquiryReference(referenceCode);
       setSubmitted(true);
-    } catch {
+    } catch (err) {
+      console.error("Failed to save enquiry:", err);
       setSubmitError(
         "We could not save the form right now. You can still message us directly on WhatsApp below."
       );

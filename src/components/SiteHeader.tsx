@@ -56,7 +56,7 @@ export function SiteHeader({ overlay = false }: SiteHeaderProps) {
             width={640}
             height={320}
             priority
-            className="h-12 w-auto rounded-[4px] sm:h-14"
+            className="h-10 w-auto rounded-[4px] sm:h-11"
           />
         </Link>
 
