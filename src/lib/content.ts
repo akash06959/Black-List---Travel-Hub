@@ -10,6 +10,7 @@ import {
   where,
 } from "firebase/firestore";
 import {
+  AGENCY_STRENGTHS,
   DESTINATIONS,
   FLEET_VEHICLES,
   PUBLIC_PACKAGES,
@@ -20,6 +21,7 @@ import {
   type TravelStyle,
   type VehicleOption,
 } from "@/data/travel";
+import { DEFAULT_HERO_SLIDES } from "@/data/home";
 import { getFirestoreDb } from "@/lib/firebase";
 
 export interface PackageDoc extends TravelPackage {
@@ -47,6 +49,55 @@ export interface VehicleRecord extends VehicleOption {
 
 export interface SiteImageMap {
   [key: string]: { url: string; alt?: string };
+}
+
+export interface QuoteItem {
+  id: string;
+  quote: string;
+  author: string;
+  order: number;
+}
+
+export const DEFAULT_QUOTES: QuoteItem[] = [
+  {
+    id: "default-tagline",
+    quote: "Your travel is our responsibility. Do travel, make memories.",
+    author: "Thekkady Road · Kumily · Kerala",
+    order: 1,
+  },
+];
+
+export interface HeroSlideContent {
+  id: string;
+  label: string;
+  heading: string;
+  description: string;
+  image: string;
+  imageAlt: string;
+  imageKey?: string;
+  order: number;
+}
+
+export interface StrengthContent {
+  id: string;
+  title: string;
+  description: string;
+  order: number;
+}
+
+export type SiteTextMap = Record<string, string>;
+
+export function seedHeroSlides(): HeroSlideContent[] {
+  return DEFAULT_HERO_SLIDES.map((slide) => ({ ...slide }));
+}
+
+export function seedStrengths(): StrengthContent[] {
+  return AGENCY_STRENGTHS.map((item, index) => ({
+    id: `default-strength-${index + 1}`,
+    title: item.title,
+    description: item.description,
+    order: index + 1,
+  }));
 }
 
 const TRAVEL_STYLE_VALUES: TravelStyle[] = [
@@ -313,20 +364,116 @@ export async function loadSiteImages(): Promise<SiteImageMap> {
   return images;
 }
 
+export async function loadPublicQuotes(): Promise<QuoteItem[]> {
+  const db = getFirestoreDb();
+  if (!db) return DEFAULT_QUOTES;
+
+  const snapshot = await getDocs(collection(db, "quotes"));
+  const quotes: QuoteItem[] = [];
+  for (const record of snapshot.docs) {
+    const data = record.data();
+    if (data.deleted === true) continue;
+    if (!isPublished(readString(data.status, "Published"))) continue;
+    const quote = readString(data.quote ?? data.text).trim();
+    if (!quote) continue;
+    quotes.push({
+      id: record.id,
+      quote,
+      author: readString(data.author ?? data.attribution).trim(),
+      order: readNumber(data.order, 0),
+    });
+  }
+  if (quotes.length === 0) return DEFAULT_QUOTES;
+  return quotes.sort((a, b) => a.order - b.order);
+}
+
+export async function loadHeroSlides(): Promise<HeroSlideContent[]> {
+  const db = getFirestoreDb();
+  if (!db) return seedHeroSlides();
+
+  const snapshot = await getDocs(collection(db, "heroSlides"));
+  const slides: HeroSlideContent[] = [];
+  for (const record of snapshot.docs) {
+    const data = record.data();
+    if (data.deleted === true) continue;
+    if (!isPublished(readString(data.status, "Published"))) continue;
+    const heading = readString(data.heading).trim();
+    if (!heading) continue;
+    slides.push({
+      id: record.id,
+      label: readString(data.label).trim(),
+      heading,
+      description: readString(data.description).trim(),
+      image: readString(data.image, "/images/hero/hero-kashmir.jpg"),
+      imageAlt: readString(data.imageAlt, heading),
+      imageKey: readString(data.imageKey).trim() || undefined,
+      order: readNumber(data.order, 0),
+    });
+  }
+  if (slides.length === 0) return seedHeroSlides();
+  return slides.sort((a, b) => a.order - b.order);
+}
+
+export async function loadStrengths(): Promise<StrengthContent[]> {
+  const db = getFirestoreDb();
+  if (!db) return seedStrengths();
+
+  const snapshot = await getDocs(collection(db, "strengths"));
+  const strengths: StrengthContent[] = [];
+  for (const record of snapshot.docs) {
+    const data = record.data();
+    if (data.deleted === true) continue;
+    if (!isPublished(readString(data.status, "Published"))) continue;
+    const title = readString(data.title).trim();
+    if (!title) continue;
+    strengths.push({
+      id: record.id,
+      title,
+      description: readString(data.description).trim(),
+      order: readNumber(data.order, 0),
+    });
+  }
+  if (strengths.length === 0) return seedStrengths();
+  return strengths.sort((a, b) => a.order - b.order);
+}
+
+export async function loadSiteTexts(): Promise<SiteTextMap> {
+  const db = getFirestoreDb();
+  if (!db) return {};
+
+  const snapshot = await getDocs(collection(db, "siteTexts"));
+  const texts: SiteTextMap = {};
+  for (const record of snapshot.docs) {
+    const data = record.data();
+    const value = readString(data.value);
+    if (value.trim()) texts[record.id] = value;
+  }
+  return texts;
+}
+
 export interface PublicContent {
   packages: PackageDoc[];
   destinations: DestinationDoc[];
   vehicles: VehicleRecord[];
   images: SiteImageMap;
+  quotes: QuoteItem[];
+  heroSlides: HeroSlideContent[];
+  strengths: StrengthContent[];
+  texts: SiteTextMap;
 }
 
 export async function loadPublicContent(): Promise<PublicContent> {
-  const [packages, destinations, vehicles, images] = await Promise.allSettled([
-    loadAllPackages(),
-    loadAllDestinations(),
-    loadAllVehicles(),
-    loadSiteImages(),
-  ]);
+  const [packages, destinations, vehicles, images, quotes, heroSlides, strengths, texts] =
+    await Promise.allSettled([
+      loadAllPackages(),
+      loadAllDestinations(),
+      loadAllVehicles(),
+      loadSiteImages(),
+      loadPublicQuotes(),
+      loadHeroSlides(),
+      loadStrengths(),
+      loadSiteTexts(),
+    ]);
 
   return {
     packages:
@@ -339,12 +486,34 @@ export async function loadPublicContent(): Promise<PublicContent> {
         : seedDestinations(),
     vehicles: vehicles.status === "fulfilled" ? vehicles.value : seedVehicles(),
     images: images.status === "fulfilled" ? images.value : {},
+    quotes: quotes.status === "fulfilled" ? quotes.value : DEFAULT_QUOTES,
+    heroSlides:
+      heroSlides.status === "fulfilled" ? heroSlides.value : seedHeroSlides(),
+    strengths:
+      strengths.status === "fulfilled" ? strengths.value : seedStrengths(),
+    texts: texts.status === "fulfilled" ? texts.value : {},
   };
 }
 
 export interface EnquiryLookup {
   id: string;
   [key: string]: unknown;
+}
+
+/** Public lookup by the enquiry number, which is stored as the document ID. */
+export async function getEnquiryForTracking(
+  reference: string
+): Promise<EnquiryLookup | null> {
+  const typed = reference.trim().toUpperCase();
+  if (!typed) return null;
+
+  const db = getFirestoreDb();
+  if (!db) return null;
+
+  const direct = await getDoc(doc(db, "enquiries", typed));
+  if (direct.exists()) return { id: direct.id, ...direct.data() };
+
+  return null;
 }
 
 export async function findEnquiryByReference(

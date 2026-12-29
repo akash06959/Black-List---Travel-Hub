@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { onAuthStateChanged, signInWithEmailAndPassword } from "firebase/auth";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { FormField } from "@/components/FormField";
@@ -10,12 +11,20 @@ import { ErrorState } from "@/components/FeedbackStates";
 import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
 
 export default function SignInPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [authError, setAuthError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    const auth = getFirebaseAuth();
+    if (!auth) return;
+    return onAuthStateChanged(auth, (user) => {
+      if (user) router.replace("/profile");
+    });
+  }, [router]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -43,7 +52,7 @@ export default function SignInPage() {
         return;
       }
       await signInWithEmailAndPassword(auth, email.trim(), password);
-      setSignedIn(true);
+      router.replace("/profile");
     } catch {
       setAuthError("Could not sign in with that email and password. Please check your details.");
     } finally {
@@ -68,64 +77,61 @@ export default function SignInPage() {
             View your saved enquiries and confirmed trip details. Signing in is not required to browse packages.
           </p>
 
-          {signedIn ? (
-            <div className="mt-6 rounded-[var(--radius-control)] border border-[var(--color-success-border)] bg-[var(--color-success-bg)] p-4 text-sm text-[var(--color-success)]">
-              <p className="font-medium">You are signed in.</p>
-              <Link href="/account" className="mt-2 inline-block font-medium underline">
-                Go to your customer area
-              </Link>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-              {authError && <ErrorState title="Sign-in notice" description={authError} />}
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+            {authError && <ErrorState title="Sign-in notice" description={authError} />}
 
-              <FormField
-                id="signin-email"
-                label="Email address"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                error={errors.email}
-                placeholder="you@example.com"
-              />
-              <FormField
-                id="signin-password"
-                label="Password"
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                error={errors.password}
-              />
+            <FormField
+              id="signin-email"
+              label="Email address"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              error={errors.email}
+              placeholder="you@example.com"
+            />
+            <FormField
+              id="signin-password"
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              error={errors.password}
+            />
 
-              <div className="flex items-center justify-between text-xs">
-                <Link
-                  href="/auth/forgot-password"
-                  className="font-medium text-[var(--color-primary)] hover:underline"
-                >
-                  Forgot password?
-                </Link>
-                {!isFirebaseConfigured() && (
-                  <Link href="/account" className="text-[var(--color-muted)] underline">
-                    Preview customer area
-                  </Link>
-                )}
-              </div>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-primary)] bg-[var(--color-primary)] px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:border-[var(--color-primary-hover)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+            <div className="flex items-center justify-between text-xs">
+              <Link
+                href="/auth/forgot-password"
+                className="font-medium text-[var(--color-primary)] hover:underline"
               >
-                {submitting ? "Signing in..." : "Sign in"}
-              </button>
-            </form>
-          )}
+                Forgot password?
+              </Link>
+              {!isFirebaseConfigured() && (
+                <Link href="/account" className="text-[var(--color-muted)] underline">
+                  Preview customer area
+                </Link>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-primary)] bg-[var(--color-primary)] px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:border-[var(--color-primary-hover)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+            >
+              {submitting ? "Signing in..." : "Sign in"}
+            </button>
+          </form>
 
           <p className="mt-6 border-t border-[var(--color-border)] pt-4 text-center text-sm text-[var(--color-muted)]">
+            Want to check an enquiry without signing in?{" "}
+            <Link href="/track" className="font-medium text-[var(--color-primary)] hover:underline">
+              Track enquiry
+            </Link>
+          </p>
+          <p className="mt-3 text-center text-sm text-[var(--color-muted)]">
             New to Black List Travel Hub?{" "}
             <Link href="/auth/sign-up" className="font-medium text-[var(--color-primary)] hover:underline">
               Create an account

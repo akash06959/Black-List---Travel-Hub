@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { generateEnquiryReference } from "@/lib/content";
-import { getFirestoreDb } from "@/lib/firebase";
+import { getFirebaseAuth, getFirestoreDb } from "@/lib/firebase";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { FormField } from "./FormField";
 import { SecondaryButton } from "./Buttons";
@@ -62,7 +63,9 @@ export function EnquiryPanel({
       if (!db) {
         throw new Error("Firebase is not configured.");
       }
+      const userId = getFirebaseAuth()?.currentUser?.uid;
       await setDoc(doc(db, "enquiries", referenceCode), {
+        ...(userId ? { userId } : {}),
         packageSlug,
         packageId: packageSlug,
         packageName,
@@ -150,6 +153,14 @@ export function EnquiryPanel({
                   Your enquiry number is{" "}
                   <strong className="font-mono tracking-wide">{enquiryReference}</strong>. Keep it for reference when you contact us.
                 </p>
+              )}
+              {enquiryReference && (
+                <Link
+                  href={`/track?ref=${enquiryReference}`}
+                  className="mt-2 inline-block text-sm font-medium underline"
+                >
+                  Track this enquiry
+                </Link>
               )}
             </div>
           ) : (

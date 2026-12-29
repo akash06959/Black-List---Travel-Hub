@@ -74,6 +74,7 @@ export function AdminCrudSection({
   const [editing, setEditing] = useState<AdminCollectionRecord | null>(null);
   const [creating, setCreating] = useState(false);
   const [formValues, setFormValues] = useState<Record<string, string>>({});
+  const [viewing, setViewing] = useState<AdminCollectionRecord | null>(null);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -275,6 +276,13 @@ export function AdminCrudSection({
                     <td className="px-5 py-3 text-right">
                       <button
                         type="button"
+                        onClick={() => setViewing(record)}
+                        className="mr-3 text-xs font-semibold text-[var(--color-muted)] hover:text-[var(--color-primary)]"
+                      >
+                        View
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => {
                           setEditing(record);
                           setError("");
@@ -299,6 +307,47 @@ export function AdminCrudSection({
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {viewing && (
+        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-5">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:rounded-[14px]">
+            <div className="flex items-center justify-between">
+              <h3 className="font-sans text-xl font-bold text-[var(--color-text)]">
+                {primaryLabel} details
+              </h3>
+              <button
+                type="button"
+                onClick={() => setViewing(null)}
+                className="grid h-8 w-8 place-items-center rounded-full border text-sm text-[var(--color-muted)]"
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+
+            <dl className="mt-5 grid gap-4 sm:grid-cols-2">
+              {fields.map((field) => {
+                const raw =
+                  field.name === "referenceCode" && !viewing[field.name]
+                    ? viewing.id
+                    : viewing[field.name];
+                const display =
+                  raw === undefined || raw === null || raw === ""
+                    ? "—"
+                    : String(raw);
+                return (
+                  <div key={field.name} className={field.wide ? "sm:col-span-2" : ""}>
+                    <dt className="text-xs font-medium text-[var(--color-muted)]">{field.label}</dt>
+                    <dd className="mt-1 whitespace-pre-wrap break-words text-sm text-[var(--color-text)]">
+                      {display}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </div>
         </div>
       )}
 

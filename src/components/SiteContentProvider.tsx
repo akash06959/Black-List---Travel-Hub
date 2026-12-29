@@ -9,14 +9,21 @@ import {
   type ReactNode,
 } from "react";
 import {
+  DEFAULT_QUOTES,
   loadPublicContent,
   seedDestinations,
+  seedHeroSlides,
   seedPackages,
+  seedStrengths,
   seedVehicles,
   type DestinationDoc,
+  type HeroSlideContent,
   type PackageDoc,
   type PublicContent,
+  type QuoteItem,
   type SiteImageMap,
+  type SiteTextMap,
+  type StrengthContent,
   type VehicleRecord,
 } from "@/lib/content";
 
@@ -29,6 +36,10 @@ const FALLBACK_CONTENT: PublicContent = {
   destinations: seedDestinations(),
   vehicles: seedVehicles(),
   images: {},
+  quotes: DEFAULT_QUOTES,
+  heroSlides: seedHeroSlides(),
+  strengths: seedStrengths(),
+  texts: {},
 };
 
 const SiteContentContext = createContext<SiteContentContextValue | null>(null);
@@ -88,4 +99,20 @@ export function useSiteContent(): SiteContentContextValue {
   return value;
 }
 
-export type { DestinationDoc, PackageDoc, SiteImageMap, VehicleRecord };
+/** Returns an admin-edited site text override, or the provided fallback. */
+export function useSiteText(key: string, fallback: string): string {
+  const { texts } = useSiteContent();
+  const value = texts[key];
+  return value && value.trim() ? value : fallback;
+}
+
+export type {
+  DestinationDoc,
+  HeroSlideContent,
+  PackageDoc,
+  QuoteItem,
+  SiteImageMap,
+  SiteTextMap,
+  StrengthContent,
+  VehicleRecord,
+};

@@ -4,11 +4,17 @@ import Link from "next/link";
 import Image from "next/image";
 import { SecondaryButton } from "@/components/Buttons";
 import { SectionHeading } from "@/components/SectionHeading";
-import { useSiteContent } from "@/components/SiteContentProvider";
+import { useSiteContent, useSiteText } from "@/components/SiteContentProvider";
 import { destinationHref } from "@/lib/links";
 
 export function HomeDestinationsSection() {
   const { destinations } = useSiteContent();
+  const eyebrow = useSiteText("home.destinations.eyebrow", "Destinations");
+  const title = useSiteText("home.destinations.title", "The South, seen differently");
+  const description = useSiteText(
+    "home.destinations.description",
+    "Considered stays, quieter routes, and enough time to experience each place properly."
+  );
 
   return (
     <section
@@ -17,9 +23,9 @@ export function HomeDestinationsSection() {
     >
       <div className="mx-auto max-w-[var(--content-width)] px-5 py-20 sm:px-6 md:py-32 lg:px-8">
         <SectionHeading
-          eyebrow="Destinations"
-          title="The South, seen differently"
-          description="Considered stays, quieter routes, and enough time to experience each place properly."
+          eyebrow={eyebrow}
+          title={title}
+          description={description}
           action={
             <SecondaryButton href="/destinations">View all destinations</SecondaryButton>
           }

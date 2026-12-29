@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+import { getFirebaseAuth } from "@/lib/firebase";
 import { PrimaryButton } from "./Buttons";
 
 const NAV_LINKS = [
@@ -19,6 +21,13 @@ interface SiteHeaderProps {
 export function SiteHeader({ overlay = false }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    const auth = getFirebaseAuth();
+    if (!auth) return;
+    return onAuthStateChanged(auth, (user) => setSignedIn(Boolean(user)));
+  }, []);
 
   useEffect(() => {
     if (!overlay) return;
@@ -51,7 +60,11 @@ export function SiteHeader({ overlay = false }: SiteHeaderProps) {
           onClick={() => setMenuOpen(false)}
         >
           <Image
-            src="/images/logo/black-list-logo.png"
+            src={
+              isTransparent
+                ? "/images/logo/black-list-logo.png"
+                : "/images/logo/black-list-logo-outline.png"
+            }
             alt="Black List Travel Hub"
             width={640}
             height={320}
@@ -84,14 +97,14 @@ export function SiteHeader({ overlay = false }: SiteHeaderProps) {
 
         <div className="hidden items-center gap-6 md:flex md:justify-self-end">
           <Link
-            href="/auth/sign-in"
+            href={signedIn ? "/profile" : "/auth/sign-in"}
             className={`text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
               isTransparent
                 ? "text-white/75 hover:text-white"
                 : "text-[var(--color-muted)] hover:text-[var(--color-accent)]"
             }`}
           >
-            Sign in
+            {signedIn ? "My profile" : "Sign in"}
           </Link>
           {isTransparent ? (
             <Link
@@ -140,11 +153,11 @@ export function SiteHeader({ overlay = false }: SiteHeaderProps) {
               </Link>
             ))}
             <Link
-              href="/auth/sign-in"
+              href={signedIn ? "/profile" : "/auth/sign-in"}
               className="flex min-h-[52px] items-center font-[family-name:var(--font-serif)] text-[24px] font-normal text-[var(--color-muted)] transition-colors hover:text-[var(--color-accent)]"
               onClick={() => setMenuOpen(false)}
             >
-              Sign in / My Enquiries
+              {signedIn ? "My profile" : "Sign in / My Enquiries"}
             </Link>
           </nav>
           <div className="mt-5">

@@ -16,6 +16,7 @@ import {
   type EnquiryRecord,
 } from "@/data/travel";
 import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
+import { DEFAULT_QUOTES } from "@/lib/content";
 import {
   isAdminUser,
   loadAdminOverview,
@@ -33,6 +34,7 @@ import { AdminDestinationsSection } from "@/components/admin/AdminDestinationsSe
 import { AdminPackagesSection } from "@/components/admin/AdminPackagesSection";
 import { AdminVehiclesSection } from "@/components/admin/AdminVehiclesSection";
 import { AdminSiteImagesSection } from "@/components/admin/AdminSiteImagesSection";
+import { AdminSiteContentSection } from "@/components/admin/AdminSiteContentSection";
 
 type AdminTab =
   | "overview"
@@ -44,6 +46,8 @@ type AdminTab =
   | "tours"
   | "customers"
   | "images"
+  | "content"
+  | "quotes"
   | "settings";
 
 function getInitials(name: string): string {
@@ -109,6 +113,20 @@ function NavIcon({ tab }: { tab: AdminTab }) {
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={cls}>
         <circle cx="9" cy="8" r="4" />
         <path d="M2 21a7 7 0 0114 0M16 3a4 4 0 010 8M17 15a6 6 0 015 6" />
+      </svg>
+    );
+  }
+  if (tab === "content") {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={cls}>
+        <path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5" />
+      </svg>
+    );
+  }
+  if (tab === "quotes") {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={cls}>
+        <path d="M9 7H5a2 2 0 00-2 2v4a2 2 0 002 2h2v1a3 3 0 01-3 3M21 7h-4a2 2 0 00-2 2v4a2 2 0 002 2h2v1a3 3 0 01-3 3" />
       </svg>
     );
   }
@@ -263,6 +281,8 @@ export default function AdminDashboardPage() {
   ];
 
   const administrationNav: { key: AdminTab; label: string }[] = [
+    { key: "content", label: "Page Content" },
+    { key: "quotes", label: "Quotes" },
     { key: "images", label: "Site Images" },
     { key: "settings", label: "Settings" },
   ];
@@ -286,7 +306,11 @@ export default function AdminDashboardPage() {
     <div className="flex h-full flex-col px-3.5 py-4">
       <div className="flex flex-col gap-1.5 px-2 py-1">
         <Image
-          src="/images/logo/black-list-logo.png"
+          src={
+            darkMode
+              ? "/images/logo/black-list-logo.png"
+              : "/images/logo/black-list-logo-outline.png"
+          }
           alt="Black List Travel Hub"
           width={640}
           height={320}
@@ -504,6 +528,8 @@ export default function AdminDashboardPage() {
                 {activeTab === "tours" && "Tours"}
                 {activeTab === "customers" && "Customers"}
                 {activeTab === "images" && "Website Images"}
+                {activeTab === "content" && "Page Content"}
+                {activeTab === "quotes" && "Quotes"}
                 {activeTab === "settings" && "Settings"}
               </h1>
               <p className={`mt-1 text-sm ${mutedCls}`}>
@@ -722,6 +748,33 @@ export default function AdminDashboardPage() {
 
           {/* SITE IMAGES TAB */}
           {activeTab === "images" && <AdminSiteImagesSection liveMode={liveData} />}
+
+          {/* PAGE CONTENT TAB */}
+          {activeTab === "content" && <AdminSiteContentSection liveMode={liveData} />}
+
+          {/* QUOTES TAB */}
+          {activeTab === "quotes" && (
+            <AdminCrudSection
+              collectionName="quotes"
+              liveMode={liveData}
+              title="Quotes"
+              description="Add, edit, or remove the quotes displayed on the public homepage."
+              primaryLabel="Quote"
+              previewRecords={DEFAULT_QUOTES.map((item) => ({
+                id: item.id,
+                quote: item.quote,
+                author: item.author,
+                status: "Published",
+                order: item.order,
+              }))}
+              fields={[
+                { name: "quote", label: "Quote", type: "textarea", required: true, wide: true },
+                { name: "author", label: "Author / attribution" },
+                { name: "status", label: "Show on website", type: "select", required: true, options: ["Published", "Draft"] },
+                { name: "order", label: "Display order", type: "number", placeholder: "1, 2, 3…" },
+              ]}
+            />
+          )}
 
           {activeTab === "tours" && (
             <AdminCrudSection

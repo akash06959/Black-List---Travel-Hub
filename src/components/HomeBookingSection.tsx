@@ -1,15 +1,22 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { AGENCY_INFO } from "@/data/travel";
-import { useSiteContent } from "@/components/SiteContentProvider";
+import { useSiteContent, useSiteText } from "@/components/SiteContentProvider";
 import { generateEnquiryReference } from "@/lib/content";
-import { getFirestoreDb } from "@/lib/firebase";
+import { getFirebaseAuth, getFirestoreDb } from "@/lib/firebase";
 import { buildTelUrl, buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export function HomeBookingSection() {
   const { packages } = useSiteContent();
+  const bookingEyebrow = useSiteText("home.booking.eyebrow", "Book your trip");
+  const bookingTitle = useSiteText("home.booking.title", "Send a booking request");
+  const bookingDescription = useSiteText(
+    "home.booking.description",
+    "Choose a tour, share your travel date and group size, and we will confirm availability and vehicle options with you."
+  );
   const [selectedPackage, setSelectedPackage] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -42,7 +49,9 @@ export function HomeBookingSection() {
       if (!db) {
         throw new Error("Firebase is not configured.");
       }
+      const userId = getFirebaseAuth()?.currentUser?.uid;
       await setDoc(doc(db, "enquiries", referenceCode), {
+        ...(userId ? { userId } : {}),
         customerName: name.trim(),
         customerEmail: email.trim(),
         customerPhone: phone.trim(),
@@ -73,14 +82,14 @@ export function HomeBookingSection() {
             <div className="mb-5 flex items-center gap-3">
               <span aria-hidden="true" className="h-px w-8 bg-[var(--color-accent-soft)]" />
               <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[var(--color-accent-soft)]">
-                Book your trip
+                {bookingEyebrow}
               </p>
             </div>
             <h2 className="text-[34px] font-normal leading-[1.05] text-white md:text-[46px]">
-              Send a booking request
+              {bookingTitle}
             </h2>
             <p className="mt-4 text-[15px] leading-[1.75] text-[var(--color-on-primary-body)] md:text-base">
-              Choose a tour, share your travel date and group size, and we will confirm availability and vehicle options with you.
+              {bookingDescription}
             </p>
 
             <div className="mt-8 space-y-4 border-t border-white/10 pt-7 text-sm text-[var(--color-on-primary-body)]">
@@ -132,6 +141,14 @@ export function HomeBookingSection() {
                       Your enquiry number is{" "}
                       <strong className="font-mono tracking-wide">{enquiryReference}</strong>. Share it with us on call or WhatsApp so we can pull up your trip immediately.
                     </p>
+                  )}
+                  {enquiryReference && (
+                    <Link
+                      href={`/track?ref=${enquiryReference}`}
+                      className="inline-block text-sm font-medium underline"
+                    >
+                      Track this enquiry
+                    </Link>
                   )}
                 </div>
                 <button

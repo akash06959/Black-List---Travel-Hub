@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { DestinationsPageContent } from "@/components/DestinationsPageContent";
+import { SiteText } from "@/components/SiteText";
 
 export const metadata: Metadata = {
   title: "Destinations",
@@ -19,14 +20,20 @@ export default function DestinationsPage() {
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="h-px w-8 bg-[var(--color-accent)]" />
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--color-accent)]">
-              Destinations
+              <SiteText k="destinations.header.eyebrow" fallback="Destinations" />
             </p>
           </div>
           <h1 className="mt-4 text-[40px] font-normal leading-[1.02] text-[var(--color-text)] md:text-[56px]">
-            Where would you like to go?
+            <SiteText
+              k="destinations.header.title"
+              fallback="Where would you like to go?"
+            />
           </h1>
           <p className="mt-4 max-w-xl text-[15px] leading-[1.75] text-[var(--color-muted)] md:text-base">
-            Select a destination to see seasonal guidance, highlights, and available packages.
+            <SiteText
+              k="destinations.header.description"
+              fallback="Select a destination to see seasonal guidance, highlights, and available packages."
+            />
           </p>
         </div>
 

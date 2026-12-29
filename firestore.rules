@@ -48,6 +48,29 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Quotes shown on the public website, managed from Admin → Quotes.
+    match /quotes/{quoteId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Editable homepage hero slides and "Why travel" cards.
+    match /heroSlides/{slideId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /strengths/{strengthId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Editable page headings and section text, keyed by stable text keys.
+    match /siteTexts/{textKey} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Enquiries arrive from the public forms, so creating one is open to
     // anonymous visitors. Reading and updating them is restricted to admins.
     match /enquiries/{enquiryId} {
@@ -75,7 +98,10 @@ service cloud.firestore {
         && request.resource.data.customerName.size() > 0
         && request.resource.data.status == "New"
       );
-      allow read: if isAdmin()
+      // Customers can check a single enquiry with its enquiry number (used as
+      // the document ID). Listing the collection remains admin-only.
+      allow get: if true;
+      allow list: if isAdmin()
         || (signedIn() && resource.data.userId == request.auth.uid);
       allow update, delete: if isAdmin();
     }

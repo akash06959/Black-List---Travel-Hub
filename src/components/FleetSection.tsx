@@ -2,20 +2,25 @@
 
 import Image from "next/image";
 import { SectionHeading } from "@/components/SectionHeading";
-import { useSiteContent } from "@/components/SiteContentProvider";
+import { useSiteContent, useSiteText } from "@/components/SiteContentProvider";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export function FleetSection() {
   const { vehicles } = useSiteContent();
+  const eyebrow = useSiteText("home.vehicles.eyebrow", "Our vehicles");
+  const title = useSiteText(
+    "home.vehicles.title",
+    "Pickup & drop available across Kerala"
+  );
+  const description = useSiteText(
+    "home.vehicles.description",
+    "From a 5-seater car to a 17-seat Traveller or Urbania, for airport transfers and multi-day routes."
+  );
 
   return (
     <section className="border-y border-[var(--color-border)] bg-[var(--color-section-warm)]">
       <div className="mx-auto max-w-[var(--content-width)] px-5 py-20 sm:px-6 md:py-32 lg:px-8">
-        <SectionHeading
-          eyebrow="Our vehicles"
-          title="Pickup & drop available across Kerala"
-          description="From a 5-seater car to a 17-seat Traveller or Urbania, for airport transfers and multi-day routes."
-        />
+        <SectionHeading eyebrow={eyebrow} title={title} description={description} />
 
         <div className="mt-16 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
           {vehicles.map((vehicle) => (

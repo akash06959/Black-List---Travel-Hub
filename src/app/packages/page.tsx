@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PackagesPageContent } from "@/components/PackagesPageContent";
 import { LoadingState } from "@/components/FeedbackStates";
+import { SiteText } from "@/components/SiteText";
 
 export const metadata: Metadata = {
   title: "Travel Packages",
@@ -21,14 +22,17 @@ export default function PackagesPage() {
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="h-px w-8 bg-[var(--color-accent)]" />
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--color-accent)]">
-              Packages
+              <SiteText k="packages.header.eyebrow" fallback="Packages" />
             </p>
           </div>
           <h1 className="mt-4 text-[40px] font-normal leading-[1.02] text-[var(--color-text)] md:text-[56px]">
-            Compare Kerala journeys
+            <SiteText k="packages.header.title" fallback="Compare Kerala journeys" />
           </h1>
           <p className="mt-4 max-w-xl text-[15px] leading-[1.75] text-[var(--color-muted)] md:text-base">
-            Every journey includes a considered route, clear inclusions, handpicked stays, and tailored pricing.
+            <SiteText
+              k="packages.header.description"
+              fallback="Every journey includes a considered route, clear inclusions, handpicked stays, and tailored pricing."
+            />
           </p>
         </div>
 

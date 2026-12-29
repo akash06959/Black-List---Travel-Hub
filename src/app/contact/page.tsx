@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -7,11 +8,26 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { FormField } from "@/components/FormField";
 import { WhatsAppEnquiryButton } from "@/components/WhatsAppEnquiryButton";
 import { AGENCY_INFO } from "@/data/travel";
+import { useSiteText } from "@/components/SiteContentProvider";
 import { generateEnquiryReference } from "@/lib/content";
-import { getFirestoreDb } from "@/lib/firebase";
+import { getFirebaseAuth, getFirestoreDb } from "@/lib/firebase";
 import { buildTelUrl } from "@/lib/whatsapp";
 
 export default function ContactPage() {
+  const headerEyebrow = useSiteText("contact.header.eyebrow", "Contact");
+  const headerTitle = useSiteText("contact.header.title", "Talk to our travel team");
+  const headerDescription = useSiteText(
+    "contact.header.description",
+    `Reach out on WhatsApp for quick trip discussions, or send us a message below. ${AGENCY_INFO.responseNote}`
+  );
+  const whatsappEyebrow = useSiteText("contact.whatsapp.eyebrow", "Fastest reply");
+  const whatsappTitle = useSiteText("contact.whatsapp.title", "Direct WhatsApp");
+  const whatsappDescription = useSiteText(
+    "contact.whatsapp.description",
+    "The fastest way to discuss destinations, dates, or package customisations."
+  );
+  const detailsTitle = useSiteText("contact.details.title", "Agency details");
+  const formTitle = useSiteText("contact.form.title", "Send an enquiry");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -49,7 +65,9 @@ export default function ContactPage() {
       if (!db) {
         throw new Error("Firebase is not configured.");
       }
+      const userId = getFirebaseAuth()?.currentUser?.uid;
       await setDoc(doc(db, "enquiries", referenceCode), {
+        ...(userId ? { userId } : {}),
         packageName: "General Trip Enquiry",
         customerName: name.trim(),
         customerEmail: email.trim(),
@@ -79,14 +97,14 @@ export default function ContactPage() {
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="h-px w-8 bg-[var(--color-accent)]" />
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--color-accent)]">
-              Contact
+              {headerEyebrow}
             </p>
           </div>
           <h1 className="mt-4 text-[40px] font-normal leading-[1.02] text-[var(--color-text)] md:text-[56px]">
-            Talk to our travel team
+            {headerTitle}
           </h1>
           <p className="mt-4 max-w-xl text-[15px] leading-[1.75] text-[var(--color-muted)] md:text-base">
-            Reach out on WhatsApp for quick trip discussions, or send us a message below. {AGENCY_INFO.responseNote}
+            {headerDescription}
           </p>
         </div>
 
@@ -94,13 +112,13 @@ export default function ContactPage() {
           <div className="space-y-8 lg:col-span-5">
             <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 md:p-9">
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--color-accent)]">
-                Fastest reply
+                {whatsappEyebrow}
               </p>
               <h2 className="mt-2 text-[26px] font-normal leading-[1.15] text-[var(--color-text)]">
-                Direct WhatsApp
+                {whatsappTitle}
               </h2>
               <p className="mt-2.5 text-sm leading-[1.7] text-[var(--color-muted)]">
-                The fastest way to discuss destinations, dates, or package customisations.
+                {whatsappDescription}
               </p>
               <div className="mt-5">
                 <WhatsAppEnquiryButton label="Open WhatsApp Chat" className="w-full" />
@@ -109,7 +127,7 @@ export default function ContactPage() {
 
             <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 md:p-9">
               <h2 className="text-[26px] font-normal leading-[1.15] text-[var(--color-text)]">
-                Agency details
+                {detailsTitle}
               </h2>
               <dl className="mt-6 divide-y divide-[var(--color-border)] text-sm">
                 <div className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
@@ -145,7 +163,7 @@ export default function ContactPage() {
           <div className="lg:col-span-7">
             <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 md:p-10">
               <h2 className="text-[26px] font-normal leading-[1.15] text-[var(--color-text)]">
-                Send an enquiry
+                {formTitle}
               </h2>
 
               {submitted ? (
@@ -159,6 +177,14 @@ export default function ContactPage() {
                       Your enquiry number is{" "}
                       <strong className="font-mono tracking-wide">{enquiryReference}</strong>. Keep it for reference when you contact us.
                     </p>
+                  )}
+                  {enquiryReference && (
+                    <Link
+                      href={`/track?ref=${enquiryReference}`}
+                      className="mt-2 inline-block text-sm font-medium underline"
+                    >
+                      Track this enquiry
+                    </Link>
                   )}
                 </div>
               ) : (

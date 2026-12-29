@@ -102,7 +102,7 @@ export default function AdminLoginPage() {
       <main className="relative w-full max-w-md">
         <div className="mb-7 flex items-center justify-center">
           <Image
-            src="/images/logo/black-list-logo.png"
+            src="/images/logo/black-list-logo-outline.png"
             alt="Black List Travel Hub"
             width={640}
             height={320}

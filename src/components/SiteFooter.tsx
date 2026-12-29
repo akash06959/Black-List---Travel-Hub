@@ -1,26 +1,40 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { AGENCY_INFO } from "@/data/travel";
+import { useSiteText } from "@/components/SiteContentProvider";
 import { buildTelUrl, buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export function SiteFooter() {
+  const eyebrow = useSiteText("footer.eyebrow", "Black List Travel Hub");
+  const heading = useSiteText(
+    "footer.heading",
+    "Your travel is our responsibility."
+  );
+  const cta = useSiteText("footer.cta", "Plan your journey");
+  const description = useSiteText(
+    "footer.description",
+    "Private, well-paced journeys across Kerala and Tamil Nadu, planned by a dedicated trip curator."
+  );
+
   return (
     <footer className="border-t border-white/10 bg-[var(--color-primary)] text-[var(--color-on-primary-body)]">
       <div className="mx-auto w-full max-w-[var(--content-width)] px-5 pb-10 pt-16 sm:px-6 md:pt-20 lg:px-8">
         <div className="flex flex-col gap-8 border-b border-white/10 pb-12 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[var(--color-accent-soft)]">
-              Black List Travel Hub
+              {eyebrow}
             </p>
             <p className="mt-4 max-w-xl font-[family-name:var(--font-serif)] text-[34px] font-normal leading-[1.08] text-white md:text-[44px]">
-              Your travel is our responsibility.
+              {heading}
             </p>
           </div>
           <Link
             href="/contact"
             className="editorial-link shrink-0 text-[var(--color-accent-soft)] transition-colors duration-300 hover:text-white"
           >
-            Plan your journey
+            {cta}
           </Link>
         </div>
 
@@ -40,7 +54,7 @@ export function SiteFooter() {
               />
             </Link>
             <p className="mt-5 max-w-sm text-sm leading-[1.8] text-[var(--color-on-primary-muted)]">
-              Private, well-paced journeys across Kerala and Tamil Nadu, planned by a dedicated trip curator.
+              {description}
             </p>
             <p className="mt-5 text-xs leading-relaxed text-[var(--color-on-primary-muted)]">
               {AGENCY_INFO.address}
@@ -62,6 +76,11 @@ export function SiteFooter() {
               <li>
                 <Link href="/packages" className="transition-colors hover:text-white">
                   Packages
+                </Link>
+              </li>
+              <li>
+                <Link href="/track" className="transition-colors hover:text-white">
+                  Track Enquiry
                 </Link>
               </li>
               <li>

@@ -4,7 +4,9 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SecondaryButton } from "@/components/Buttons";
 import { SiteImage } from "@/components/SiteImage";
 import { WhatsAppEnquiryButton } from "@/components/WhatsAppEnquiryButton";
-import { AGENCY_INFO, AGENCY_STRENGTHS } from "@/data/travel";
+import { AboutApproachSection } from "@/components/AboutApproachSection";
+import { SiteText } from "@/components/SiteText";
+import { AGENCY_INFO } from "@/data/travel";
 import { buildTelUrl } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
@@ -25,14 +27,20 @@ export default function AboutPage() {
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="h-px w-8 bg-[var(--color-accent)]" />
                 <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--color-accent)]">
-                  About {AGENCY_INFO.name}
+                  <SiteText k="about.hero.eyebrow" fallback={`About ${AGENCY_INFO.name}`} />
                 </p>
               </div>
               <h1 className="mt-4 text-[40px] font-normal leading-[1.02] text-[var(--color-text)] md:text-[54px]">
-                Practical trip planning, handled by real people.
+                <SiteText
+                  k="about.hero.heading"
+                  fallback="Practical trip planning, handled by real people."
+                />
               </h1>
               <p className="mt-5 max-w-lg text-[15px] leading-[1.8] text-[var(--color-muted)] md:text-base">
-                Based around Kerala and Tamil Nadu, we create private, well-paced journeys for families, couples, and groups—with clear planning and one dedicated trip curator.
+                <SiteText
+                  k="about.hero.description"
+                  fallback="Based around Kerala and Tamil Nadu, we create private, well-paced journeys for families, couples, and groups—with clear planning and one dedicated trip curator."
+                />
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <WhatsAppEnquiryButton label="Message us on WhatsApp" />
@@ -59,40 +67,15 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-[var(--content-width)] px-5 py-20 sm:px-6 lg:px-8 lg:py-28">
-          <div className="max-w-2xl">
-            <div className="flex items-center gap-3">
-              <span aria-hidden="true" className="h-px w-8 bg-[var(--color-accent)]" />
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--color-accent)]">
-                How we work
-              </p>
-            </div>
-            <h2 className="mt-4 text-[34px] font-normal leading-[1.1] text-[var(--color-text)] md:text-[42px]">
-              Our service approach
-            </h2>
-          </div>
-          <div className="mt-14 grid gap-px border border-[var(--color-border)] bg-[var(--color-border)] md:grid-cols-3">
-            {AGENCY_STRENGTHS.map((item, index) => (
-              <div
-                key={item.title}
-                className="bg-[var(--color-surface)] p-9 md:p-10"
-              >
-                <span className="font-[family-name:var(--font-serif)] text-[15px] tracking-[0.1em] text-[var(--color-accent-soft)]">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-4 text-[24px] font-normal leading-[1.2] text-[var(--color-text)]">
-                  {item.title}
-                </h3>
-                <p className="mt-3 text-[15px] leading-[1.75] text-[var(--color-muted)]">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
+        <AboutApproachSection />
 
-          <div className="mt-16 border-t border-[var(--color-border)] pt-12">
+        <section className="mx-auto max-w-[var(--content-width)] px-5 pb-20 sm:px-6 lg:px-8 lg:pb-28">
+          <div className="border-t border-[var(--color-border)] pt-12">
             <h2 className="text-[28px] font-normal leading-[1.15] text-[var(--color-text)]">
-              Office &amp; contact details
+              <SiteText
+                k="about.contact.heading"
+                fallback="Office & contact details"
+              />
             </h2>
             <dl className="mt-8 grid gap-8 text-sm sm:grid-cols-3">
               <div>
