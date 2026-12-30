@@ -11,6 +11,7 @@ import {
   type AdminCollectionRecord,
 } from "@/lib/adminCollections";
 import { EmptyState } from "@/components/FeedbackStates";
+import { AdminImageField } from "@/components/admin/AdminImageFields";
 
 export interface AdminFieldOption {
   label: string;
@@ -22,15 +23,18 @@ export interface AdminFieldOption {
 export interface AdminField {
   name: string;
   label: string;
-  type?: "text" | "number" | "date" | "textarea" | "select";
+  type?: "text" | "number" | "date" | "textarea" | "select" | "image";
   required?: boolean;
   options?: Array<string | AdminFieldOption>;
+  /** Suggested values for text inputs (shown as a dropdown list). */
+  suggestions?: string[];
   placeholder?: string;
   /** Minimum value for date inputs (YYYY-MM-DD). */
   min?: string;
   /** Copy this field's value into other fields when the record is saved. */
   copyTo?: string[];
   wide?: boolean;
+  help?: string;
 }
 
 function fieldOptions(field: AdminField): AdminFieldOption[] {
@@ -377,9 +381,17 @@ export function AdminCrudSection({
                 const options = fieldOptions(field);
                 const currentValue = formValues[field.name] ?? "";
                 return (
-                  <label key={field.name} className={field.wide ? "sm:col-span-2" : ""}>
+                  <label key={field.name} className={field.wide || field.type === "image" ? "sm:col-span-2" : ""}>
                     <span className="mb-1 block text-xs font-medium text-[var(--color-muted)]">{field.label}</span>
-                    {field.type === "textarea" ? (
+                    {field.type === "image" ? (
+                      <AdminImageField
+                        key={`${field.name}-${editing?.id ?? "new"}`}
+                        name={field.name}
+                        defaultValue={currentValue}
+                        folder={collectionName}
+                        disabled={saving}
+                      />
+                    ) : field.type === "textarea" ? (
                       <textarea
                         name={field.name}
                         required={field.required}
@@ -407,15 +419,34 @@ export function AdminCrudSection({
                         ))}
                       </select>
                     ) : (
-                      <input
-                        type={field.type ?? "text"}
-                        name={field.name}
-                        required={field.required}
-                        min={field.min}
-                        value={currentValue}
-                        onChange={(event) => handleFieldChange(field, event.target.value)}
-                        className="h-10 w-full rounded-[8px] border border-[var(--color-border)] px-3 text-sm text-[var(--color-text)]"
-                      />
+                      <>
+                        <input
+                          type={field.type ?? "text"}
+                          name={field.name}
+                          required={field.required}
+                          min={field.min}
+                          list={
+                            field.suggestions?.length
+                              ? `${collectionName}-${field.name}-suggestions`
+                              : undefined
+                          }
+                          value={currentValue}
+                          onChange={(event) => handleFieldChange(field, event.target.value)}
+                          className="h-10 w-full rounded-[8px] border border-[var(--color-border)] px-3 text-sm text-[var(--color-text)]"
+                        />
+                        {field.suggestions?.length ? (
+                          <datalist id={`${collectionName}-${field.name}-suggestions`}>
+                            {field.suggestions.map((suggestion) => (
+                              <option key={suggestion} value={suggestion} />
+                            ))}
+                          </datalist>
+                        ) : null}
+                      </>
+                    )}
+                    {field.help && (
+                      <span className="mt-1 block text-[11px] leading-relaxed text-[var(--color-muted)]">
+                        {field.help}
+                      </span>
                     )}
                   </label>
                 );

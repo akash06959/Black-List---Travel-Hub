@@ -72,6 +72,8 @@ export interface HeroSlideContent {
   label: string;
   heading: string;
   description: string;
+  /** Short travel-note line displayed in the hero's editorial quote card. */
+  quote?: string;
   image: string;
   imageAlt: string;
   imageKey?: string;
@@ -404,6 +406,7 @@ export async function loadHeroSlides(): Promise<HeroSlideContent[]> {
       label: readString(data.label).trim(),
       heading,
       description: readString(data.description).trim(),
+      quote: readString(data.quote).trim() || undefined,
       image: readString(data.image, "/images/hero/hero-kashmir.jpg"),
       imageAlt: readString(data.imageAlt, heading),
       imageKey: readString(data.imageKey).trim() || undefined,

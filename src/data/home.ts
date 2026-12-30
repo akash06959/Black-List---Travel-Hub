@@ -3,6 +3,8 @@ export interface DefaultHeroSlide {
   label: string;
   heading: string;
   description: string;
+  /** Short evocative line shown in the glass quote card beside the headline. */
+  quote?: string;
   image: string;
   imageAlt: string;
   imageKey?: string;
@@ -12,62 +14,80 @@ export interface DefaultHeroSlide {
 export const DEFAULT_HERO_SLIDES: DefaultHeroSlide[] = [
   {
     id: "kashmir",
-    label: "KASHMIR · HIMALAYAN PEAKS",
+    label: "KASHMIR · SNOW TRAILS & PINES",
     heading: "Kashmir, untouched.",
     description:
-      "Snow-dusted peaks, alpine meadows, and serene mountain valleys across northern India.",
+      "Sunlit snow trails, tall pine forests and silent Himalayan ridges — a private mountain escape planned end to end.",
+    quote: "Some quiet you can only find above the treeline.",
     image: "/images/hero/hero-kashmir.jpg",
     imageAlt:
-      "Snow-capped Himalayan mountain peaks in Gulmarg, Kashmir under a clear blue sky",
+      "Sunlit snow-covered trail winding through tall pine forest toward distant blue mountain ridges",
     imageKey: "home.hero.kashmir",
     order: 1,
   },
   {
     id: "tamil-nadu",
-    label: "TAMIL NADU · STONE TEMPLES",
-    heading: "South India, storied.",
+    label: "TAMIL NADU · TEMPLES & HERITAGE",
+    heading: "Temples older than time.",
     description:
-      "Ancient Dravidian stone temples, golden sunsets, and living heritage across the South.",
+      "Vividly painted gopurams, living temple courtyards and centuries of stories — an unhurried journey through the deep south.",
+    quote: "Walk where a thousand years of stories still breathe.",
     image: "/images/hero/hero-temple.jpg",
     imageAlt:
-      "Brihadeeswarar stone temple tower silhouetted against a glowing amber sunset in Tamil Nadu",
+      "Vividly painted, intricately sculpted gopuram of a Tamil Nadu temple glowing against a clear blue sky",
     imageKey: "home.hero.tamil-nadu",
     order: 2,
   },
   {
-    id: "kerala-paddies",
-    label: "KERALA · PADDIES & PALMS",
-    heading: "Kerala, at your pace.",
+    id: "kerala-backwaters",
+    label: "KERALA · BACKWATERS & PALMS",
+    heading: "Kerala, at your own pace.",
     description:
-      "Emerald rice paddies, palm-lined canals, and slow coastal mornings shaped around you.",
-    image: "/images/hero/hero-paddies.jpg",
+      "Houseboats moored beneath swaying palms, lazy canals and tropical afternoons — private routes shaped around you.",
+    quote: "Slow mornings, warm spice air, and a houseboat all to yourselves.",
+    image: "/images/hero/hero-kerala-backwaters.jpg",
     imageAlt:
-      "Lush green rice paddy fields bordered by coconut palms in rural Kerala",
-    imageKey: "home.hero.kerala-paddies",
+      "Traditional Kerala houseboats moored along palm-lined emerald backwaters under a bright blue sky",
+    imageKey: "home.hero.kerala-backwaters",
     order: 3,
   },
   {
-    id: "rajasthan",
-    label: "RAJASTHAN · HERITAGE FORTS",
-    heading: "Royal India, timeless.",
+    id: "kerala-lotus",
+    label: "KERALA · LOTUS PONDS & STILL WATER",
+    heading: "Lotus, in full bloom.",
     description:
-      "Sandstone hilltop citadels, tranquil desert lakes, and centuries-old palace courtyards.",
-    image: "/images/hero/hero-rajasthan.jpg",
+      "Pink lotus blossoms rising from still green water, mirror-calm mornings and slow afternoons at your own rhythm.",
+    quote: "Lotus on still water. Nowhere else to be.",
+    image: "/images/hero/hero-kerala-lotus.jpg",
     imageAlt:
-      "Amber Fort sandstone citadel reflected in Maota Lake in Jaipur, Rajasthan",
-    imageKey: "home.hero.rajasthan",
+      "Pink lotus blossoms rising above a dense canopy of green lotus leaves on still water",
+    imageKey: "home.hero.kerala-lotus",
     order: 4,
   },
   {
-    id: "backwaters",
-    label: "ALLEPPEY · BACKWATERS",
-    heading: "Drift through quiet waters.",
+    id: "rajasthan",
+    label: "RAJASTHAN · PALACES & LAKES",
+    heading: "Royal India, unhurried.",
     description:
-      "Private wooden houseboats, spice hills, and restorative stays from coast to hills.",
-    image: "/images/hero/hero-kerala.jpg",
+      "Cream-stone palaces, sapphire lakes and mirrored courtyards — grand heritage with every detail handled for you.",
+    quote: "Sleep in palaces. Wander through centuries.",
+    image: "/images/hero/hero-rajasthan.jpg",
     imageAlt:
-      "Traditional Kerala houseboats cruising along wide palm-fringed backwaters",
-    imageKey: "home.hero.backwaters",
+      "Sunlit cream-coloured City Palace reflected in the deep blue waters of Lake Pichola under a clear sky in Udaipur, Rajasthan",
+    imageKey: "home.hero.rajasthan",
     order: 5,
+  },
+  {
+    id: "dubai",
+    label: "DUBAI · MARINA AFTER DARK",
+    heading: "Dubai, beyond the skyline.",
+    description:
+      "Turquoise marinas, golden dunes and a skyline that lights up after dark — a short luxury escape, arranged end to end.",
+    quote: "Dunes at sunset, city lights after dark.",
+    image: "/images/hero/hero-dubai.jpg",
+    imageAlt:
+      "Illuminated Dubai Marina skyscrapers and glowing yachts reflecting on the water at night",
+    imageKey: "home.hero.dubai",
+    order: 6,
   },
 ];

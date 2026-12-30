@@ -13,6 +13,7 @@ export function HomeHeroSection() {
         label: slide.label,
         heading: slide.heading,
         description: slide.description,
+        quote: slide.quote,
         image: slide.image,
         imageAlt: slide.imageAlt,
         imageKey: slide.imageKey,

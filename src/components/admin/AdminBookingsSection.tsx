@@ -11,10 +11,7 @@ import {
   saveAdminRecord,
   type AdminCollectionRecord,
 } from "@/lib/adminCollections";
-import {
-  findEnquiryByReference,
-  generateBookingReference,
-} from "@/lib/content";
+import { generateBookingReference } from "@/lib/content";
 
 type FormState = Record<string, string>;
 
@@ -119,10 +116,8 @@ export function AdminBookingsSection({ liveMode }: { liveMode: boolean }) {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState("");
-  const [lookupRef, setLookupRef] = useState("");
-  const [lookupBusy, setLookupBusy] = useState(false);
-  const [lookupNote, setLookupNote] = useState("");
-  const [lookupError, setLookupError] = useState("");
+  const [enquiries, setEnquiries] = useState<AdminCollectionRecord[]>([]);
+  const [customers, setCustomers] = useState<AdminCollectionRecord[]>([]);
 
   async function refresh() {
     if (!liveMode) {
@@ -169,6 +164,33 @@ export function AdminBookingsSection({ liveMode }: { liveMode: boolean }) {
     };
   }, [liveMode]);
 
+  useEffect(() => {
+    if (!liveMode) return;
+
+    let cancelled = false;
+    function loadReferenceLists() {
+      Promise.allSettled([
+        loadCollectionRecords("enquiries"),
+        loadCollectionRecords("customers"),
+      ]).then(([enquiryResult, customerResult]) => {
+        if (cancelled) return;
+        if (enquiryResult.status === "fulfilled") {
+          setEnquiries(enquiryResult.value);
+        }
+        if (customerResult.status === "fulfilled") {
+          setCustomers(customerResult.value);
+        }
+      });
+    }
+
+    loadReferenceLists();
+    window.addEventListener("blt:content-updated", loadReferenceLists);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("blt:content-updated", loadReferenceLists);
+    };
+  }, [liveMode]);
+
   function updateField(name: string, value: string) {
     setForm((current) => ({ ...current, [name]: value }));
   }
@@ -176,9 +198,6 @@ export function AdminBookingsSection({ liveMode }: { liveMode: boolean }) {
   function openNewBooking() {
     setEditing(null);
     setForm(emptyForm());
-    setLookupRef("");
-    setLookupNote("");
-    setLookupError("");
     setError("");
     setFormOpen(true);
   }
@@ -186,9 +205,6 @@ export function AdminBookingsSection({ liveMode }: { liveMode: boolean }) {
   function openEdit(record: AdminCollectionRecord) {
     setEditing(record);
     setForm(formFromRecord(record));
-    setLookupRef(toText(record.enquiryReference ?? record.enquiryId));
-    setLookupNote("");
-    setLookupError("");
     setError("");
     setFormOpen(true);
   }
@@ -200,58 +216,49 @@ export function AdminBookingsSection({ liveMode }: { liveMode: boolean }) {
     setError("");
   }
 
-  async function handleLookup() {
-    const reference = lookupRef.trim();
-    if (!reference) {
-      setLookupError("Enter the enquiry number, for example ENQ-8K3M2P.");
-      return;
-    }
+  function applyEnquiryRecord(record: AdminCollectionRecord) {
+    const data = record as Record<string, unknown>;
+    const customerName = toText(data.customerName);
+    const packageSlug = toText(data.packageSlug ?? data.packageId);
 
-    setLookupBusy(true);
-    setLookupError("");
-    setLookupNote("");
-    try {
-      const enquiry = await findEnquiryByReference(reference);
-      if (!enquiry) {
-        setLookupError(
-          `No enquiry found for "${reference}". Check the number with the customer, or create the booking manually below.`
-        );
-        return;
-      }
+    setForm((current) => ({
+      ...current,
+      enquiryId: record.id,
+      enquiryReference: toText(data.referenceCode, record.id),
+      customerName: customerName || current.customerName,
+      customerPhone: toText(data.customerPhone, current.customerPhone),
+      customerEmail: toText(data.customerEmail, current.customerEmail),
+      packageSlug: packageSlug || current.packageSlug,
+      packageName: toText(data.packageName, current.packageName),
+      travelDatesLabel: toText(data.travelDates, current.travelDatesLabel),
+      travellerCount: toText(data.travellers, current.travellerCount || "2"),
+      internalNotes: toText(data.notes, current.internalNotes),
+    }));
+  }
 
-      const data = enquiry as Record<string, unknown>;
-      const customerName = toText(data.customerName);
-      const packageSlug = toText(data.packageSlug ?? data.packageId);
-
+  function handleEnquirySelect(enquiryId: string) {
+    if (!enquiryId) {
       setForm((current) => ({
         ...current,
-        enquiryId: enquiry.id,
-        enquiryReference: toText(data.referenceCode, enquiry.id),
-        customerName: customerName || current.customerName,
-        customerPhone: toText(data.customerPhone, current.customerPhone),
-        customerEmail: toText(data.customerEmail, current.customerEmail),
-        packageSlug: packageSlug || current.packageSlug,
-        packageName: toText(data.packageName, current.packageName),
-        travelDatesLabel: toText(data.travelDates),
-        travellerCount: toText(
-          data.travellers,
-          current.travellerCount || "2"
-        ),
-        internalNotes: toText(data.notes, current.internalNotes),
+        enquiryId: "",
+        enquiryReference: "",
       }));
-
-      setLookupNote(
-        `Loaded enquiry ${toText(data.referenceCode, enquiry.id)}${
-          customerName ? ` for ${customerName}` : ""
-        }. Set the package, vehicle and price, then save the booking.`
-      );
-    } catch {
-      setLookupError(
-        "The enquiry could not be loaded. Check your connection and administrator access."
-      );
-    } finally {
-      setLookupBusy(false);
+      return;
     }
+    const record = enquiries.find((item) => item.id === enquiryId);
+    if (record) applyEnquiryRecord(record);
+  }
+
+  function handleCustomerSelect(customerId: string) {
+    if (!customerId) return;
+    const record = customers.find((item) => item.id === customerId);
+    if (!record) return;
+    setForm((current) => ({
+      ...current,
+      customerName: toText(record.name, current.customerName),
+      customerPhone: toText(record.phone, current.customerPhone),
+      customerEmail: toText(record.email, current.customerEmail),
+    }));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -334,6 +341,31 @@ export function AdminBookingsSection({ liveMode }: { liveMode: boolean }) {
 
   const balance =
     (Number(form.agreedTotalAmount) || 0) - (Number(form.amountReceived) || 0);
+
+  const enquiryOptions = enquiries
+    .filter((record) => record.deleted !== true)
+    .map((record) => ({
+      value: record.id,
+      label: [
+        toText(record.referenceCode, record.id),
+        toText(record.customerName),
+        toText(record.packageName),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    }));
+
+  const customerList = customers
+    .filter((record) => record.deleted !== true)
+    .map((record) => {
+      const name = toText(record.name);
+      const phone = toText(record.phone);
+      const email = toText(record.email);
+      return {
+        id: record.id,
+        label: phone ? `${name || "Customer"} · ${phone}` : name || email || record.id,
+      };
+    });
 
   return (
     <section className="space-y-5">
@@ -496,44 +528,36 @@ export function AdminBookingsSection({ liveMode }: { liveMode: boolean }) {
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
                   Start from an enquiry
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--color-muted)]">
-                  Enter the enquiry number the customer received (for example
-                  ENQ-8K3M2P). Customer details and the requested trip are
-                  filled in automatically.
+                <p className="mt-3 text-xs leading-relaxed text-[var(--color-muted)]">
+                  Pick the enquiry the customer submitted. Their details and the
+                  requested trip are filled in automatically.
                 </p>
-                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                  <input
-                    type="text"
-                    value={lookupRef}
-                    onChange={(event) => setLookupRef(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        event.preventDefault();
-                        void handleLookup();
-                      }
-                    }}
-                    placeholder="ENQ-XXXXXX"
-                    className="h-10 w-full rounded-[8px] border border-[var(--color-border)] px-3 text-sm uppercase text-[var(--color-text)] sm:max-w-xs"
-                  />
-                  <button
-                    type="button"
-                    disabled={!liveMode || lookupBusy}
-                    onClick={() => void handleLookup()}
-                    className="h-10 whitespace-nowrap rounded-[8px] border border-[var(--color-primary)] px-4 text-sm font-semibold text-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+                <div className="mt-3">
+                  <select
+                    value={form.enquiryId}
+                    onChange={(event) => handleEnquirySelect(event.target.value)}
+                    className="h-10 w-full rounded-[8px] border border-[var(--color-border)] px-3 text-sm text-[var(--color-text)] sm:max-w-xl"
                   >
-                    {lookupBusy ? "Looking up..." : "Look up enquiry"}
-                  </button>
+                    <option value="">Select an enquiry…</option>
+                    {form.enquiryId &&
+                      !enquiryOptions.some((option) => option.value === form.enquiryId) && (
+                        <option value={form.enquiryId}>
+                          {form.enquiryReference || form.enquiryId}
+                        </option>
+                      )}
+                    {enquiryOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  {enquiryOptions.length === 0 && (
+                    <p className="mt-2 text-xs text-[var(--color-muted)]">
+                      No enquiries found yet. You can still fill in the customer
+                      details below.
+                    </p>
+                  )}
                 </div>
-                {lookupNote && (
-                  <p className="mt-2 rounded-[8px] border border-[#d6e3d8] bg-[#eef5ef] px-3 py-2 text-xs text-[#315c4b]">
-                    {lookupNote}
-                  </p>
-                )}
-                {lookupError && (
-                  <p className="mt-2 rounded-[8px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] px-3 py-2 text-xs text-[var(--color-error)]">
-                    {lookupError}
-                  </p>
-                )}
               </div>
             )}
 
@@ -542,6 +566,23 @@ export function AdminBookingsSection({ liveMode }: { liveMode: boolean }) {
                 <legend className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
                   Customer
                 </legend>
+                <label className="block sm:col-span-2">
+                  <span className="mb-1 block text-xs font-medium text-[var(--color-muted)]">
+                    Choose existing customer (optional)
+                  </span>
+                  <select
+                    value=""
+                    onChange={(event) => handleCustomerSelect(event.target.value)}
+                    className="h-10 w-full rounded-[8px] border border-[var(--color-border)] px-3 text-sm text-[var(--color-text)]"
+                  >
+                    <option value="">Select a customer…</option>
+                    {customerList.map((customer) => (
+                      <option key={customer.id} value={customer.id}>
+                        {customer.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <label className="block">
                   <span className="mb-1 block text-xs font-medium text-[var(--color-muted)]">
                     Customer name *
@@ -696,15 +737,24 @@ export function AdminBookingsSection({ liveMode }: { liveMode: boolean }) {
                   <span className="mb-1 block text-xs font-medium text-[var(--color-muted)]">
                     Linked enquiry
                   </span>
-                  <input
-                    type="text"
-                    value={form.enquiryReference || form.enquiryId}
-                    onChange={(event) =>
-                      updateField("enquiryReference", event.target.value)
-                    }
-                    placeholder="ENQ number or Firestore document ID"
+                  <select
+                    value={form.enquiryId}
+                    onChange={(event) => handleEnquirySelect(event.target.value)}
                     className="h-10 w-full rounded-[8px] border border-[var(--color-border)] px-3 text-sm text-[var(--color-text)]"
-                  />
+                  >
+                    <option value="">Not linked</option>
+                    {form.enquiryId &&
+                      !enquiryOptions.some((option) => option.value === form.enquiryId) && (
+                        <option value={form.enquiryId}>
+                          {form.enquiryReference || form.enquiryId}
+                        </option>
+                      )}
+                    {enquiryOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
                 </label>
               </fieldset>
 
@@ -789,12 +839,18 @@ export function AdminBookingsSection({ liveMode }: { liveMode: boolean }) {
                   <input
                     type="text"
                     value={form.paymentMethod}
+                    list="booking-payment-methods"
                     onChange={(event) =>
                       updateField("paymentMethod", event.target.value)
                     }
                     placeholder="UPI, bank transfer, cash…"
                     className="h-10 w-full rounded-[8px] border border-[var(--color-border)] px-3 text-sm text-[var(--color-text)]"
                   />
+                  <datalist id="booking-payment-methods">
+                    {["UPI", "Bank Transfer", "Cash", "Card", "Cheque"].map((method) => (
+                      <option key={method} value={method} />
+                    ))}
+                  </datalist>
                 </label>
                 <label className="block sm:col-span-2">
                   <span className="mb-1 block text-xs font-medium text-[var(--color-muted)]">

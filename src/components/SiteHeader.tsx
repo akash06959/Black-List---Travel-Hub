@@ -60,16 +60,14 @@ export function SiteHeader({ overlay = false }: SiteHeaderProps) {
           onClick={() => setMenuOpen(false)}
         >
           <Image
-            src={
-              isTransparent
-                ? "/images/logo/black-list-logo.png"
-                : "/images/logo/black-list-logo-outline.png"
-            }
+            src="/images/logo/black-list-logo.png"
             alt="Black List Travel Hub"
             width={640}
             height={320}
             priority
-            className="h-10 w-auto rounded-[4px] sm:h-11"
+            className={`h-10 w-auto rounded-[4px] sm:h-11 ${
+              isTransparent ? "" : "bg-black"
+            }`}
           />
         </Link>
 

@@ -88,7 +88,7 @@ export function ImageUploadButton({
       </button>
       {!configured ? (
         <span className="text-[11px] text-[var(--color-muted)]">
-          Configure Firebase in .env.local to enable uploads.
+          Add the Cloudinary cloud name and upload preset to .env.local to enable uploads.
         </span>
       ) : (
         hint &&

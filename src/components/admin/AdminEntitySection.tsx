@@ -26,15 +26,40 @@ export type AdminEntityFieldType =
   | "gallery"
   | "boolean";
 
+export interface AdminEntityFieldOption {
+  label: string;
+  value: string;
+  /** Values applied to other fields when this option is selected. */
+  autofill?: Record<string, string>;
+}
+
+export interface AdminEntityFieldAutoFill {
+  /** Field names that trigger recalculation when changed. */
+  from: string[];
+  compute: (values: Record<string, string>) => string;
+  /** Recalculate while editing an existing record (default true). */
+  onEdit?: boolean;
+}
+
 export interface AdminEntityField {
   name: string;
   label: string;
   type?: AdminEntityFieldType;
-  options?: string[];
+  options?: Array<string | AdminEntityFieldOption>;
   required?: boolean;
   wide?: boolean;
   help?: string;
   placeholder?: string;
+  /** Suggested values for text inputs (shown as a dropdown list). */
+  suggestions?: string[];
+  /** Recalculate this field from other fields until the user edits it manually. */
+  autoFill?: AdminEntityFieldAutoFill;
+}
+
+function fieldOptions(field: AdminEntityField): AdminEntityFieldOption[] {
+  return (field.options ?? []).map((option) =>
+    typeof option === "string" ? { label: option, value: option } : option
+  );
 }
 
 interface AdminEntitySectionProps {
@@ -51,7 +76,11 @@ interface AdminEntitySectionProps {
 
 function initialValue(field: AdminEntityField, record: AdminCollectionRecord | null): string {
   if (!record) {
-    return field.type === "boolean" ? "false" : field.type === "select" ? field.options?.[0] ?? "" : "";
+    if (field.type === "boolean") return "false";
+    if (field.type === "select") {
+      return field.placeholder ? "" : fieldOptions(field)[0]?.value ?? "";
+    }
+    return "";
   }
   const raw = record[field.name];
 
@@ -82,7 +111,7 @@ function initialValue(field: AdminEntityField, record: AdminCollectionRecord | n
     return raw === true || raw === "true" ? "true" : "false";
   }
   if (field.type === "select") {
-    return typeof raw === "string" && raw ? raw : field.options?.[0] ?? "";
+    return typeof raw === "string" && raw ? raw : field.placeholder ? "" : fieldOptions(field)[0]?.value ?? "";
   }
   return typeof raw === "string" || typeof raw === "number" ? String(raw) : "";
 }
@@ -153,8 +182,48 @@ export function AdminEntitySection({
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<AdminCollectionRecord | null>(null);
   const [formOpen, setFormOpen] = useState(false);
+  const [formValues, setFormValues] = useState<Record<string, string>>({});
+  const [manualFields, setManualFields] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
+
+  function openForm(record: AdminCollectionRecord | null) {
+    const next: Record<string, string> = {};
+    for (const field of fields) {
+      next[field.name] = initialValue(field, record);
+    }
+    setEditing(record);
+    setError("");
+    setFormValues(next);
+    setManualFields([]);
+    setFormOpen(true);
+  }
+
+  function handleFieldChange(fieldName: string, value: string) {
+    const changed = fields.find((field) => field.name === fieldName);
+    const nextManual =
+      changed?.autoFill && !manualFields.includes(fieldName)
+        ? [...manualFields, fieldName]
+        : manualFields;
+    if (nextManual !== manualFields) setManualFields(nextManual);
+
+    setFormValues((current) => {
+      const next = { ...current, [fieldName]: value };
+      const selected = changed
+        ? fieldOptions(changed).find((option) => option.value === value)
+        : undefined;
+      if (selected?.autofill) Object.assign(next, selected.autofill);
+
+      for (const target of fields) {
+        if (!target.autoFill || target.name === fieldName) continue;
+        if (!target.autoFill.from.includes(fieldName)) continue;
+        if (editing && target.autoFill.onEdit === false) continue;
+        if (nextManual.includes(target.name)) continue;
+        next[target.name] = target.autoFill.compute(next);
+      }
+      return next;
+    });
+  }
 
   async function refresh() {
     if (!liveMode) return;
@@ -329,9 +398,7 @@ export function AdminEntitySection({
             type="button"
             disabled={!liveMode}
             onClick={() => {
-              setEditing(null);
-              setError("");
-              setFormOpen(true);
+              openForm(null);
             }}
             className="h-9 whitespace-nowrap rounded-[8px] bg-[var(--color-primary)] px-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
@@ -396,9 +463,7 @@ export function AdminEntitySection({
                       <button
                         type="button"
                         onClick={() => {
-                          setEditing(record);
-                          setError("");
-                          setFormOpen(true);
+                          openForm(record);
                         }}
                         className="mr-3 text-xs font-semibold text-[var(--color-primary)]"
                       >
@@ -448,13 +513,21 @@ export function AdminEntitySection({
               className="mt-5 grid gap-4 sm:grid-cols-2"
             >
               {fields.map((field) => {
-                const value = initialValue(field, editing);
+                const initial = initialValue(field, editing);
+                const value = formValues[field.name] ?? initial;
                 const isTextarea =
                   field.type === "textarea" ||
                   field.type === "lines" ||
                   field.type === "itinerary";
                 const isCustomUpload =
                   field.type === "image" || field.type === "gallery";
+                const options =
+                  field.type === "boolean"
+                    ? [
+                        { label: "Yes", value: "true" },
+                        { label: "No", value: "false" },
+                      ]
+                    : fieldOptions(field);
                 const spanClass =
                   field.wide || isTextarea || isCustomUpload
                     ? "sm:col-span-2"
@@ -471,14 +544,14 @@ export function AdminEntitySection({
                       {field.type === "image" ? (
                         <AdminImageField
                           name={field.name}
-                          defaultValue={value}
+                          defaultValue={initial}
                           folder={collectionName}
                           disabled={saving}
                         />
                       ) : (
                         <AdminGalleryField
                           name={field.name}
-                          defaultValue={value}
+                          defaultValue={initial}
                           folder={`${collectionName}-gallery`}
                           disabled={saving}
                         />
@@ -504,7 +577,8 @@ export function AdminEntitySection({
                       <textarea
                         name={field.name}
                         required={field.required}
-                        defaultValue={value}
+                        value={value}
+                        onChange={(event) => handleFieldChange(field.name, event.target.value)}
                         rows={field.type === "itinerary" ? 6 : 4}
                         placeholder={field.placeholder}
                         className="w-full rounded-[8px] border border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-text)]"
@@ -513,34 +587,49 @@ export function AdminEntitySection({
                       <select
                         name={field.name}
                         required={field.required}
-                        defaultValue={value}
+                        value={value}
+                        onChange={(event) => handleFieldChange(field.name, event.target.value)}
                         className="h-10 w-full rounded-[8px] border border-[var(--color-border)] px-3 text-sm text-[var(--color-text)]"
                       >
-                        {(field.type === "boolean"
-                          ? ["true", "false"]
-                          : field.options ?? []
-                        ).map((option) => (
-                          <option key={option} value={option}>
-                            {field.type === "boolean"
-                              ? option === "true"
-                                ? "Yes"
-                                : "No"
-                              : option}
+                        {field.type === "select" && field.placeholder && (
+                          <option value="">{field.placeholder}</option>
+                        )}
+                        {value && !options.some((option) => option.value === value) && (
+                          <option value={value}>{value}</option>
+                        )}
+                        {options.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
                           </option>
                         ))}
                       </select>
                     ) : (
-                      <input
-                        type={field.type === "number" ? "number" : field.type === "date" ? "date" : "text"}
-                        name={field.name}
-                        required={field.required}
-                        defaultValue={value}
-                        placeholder={field.placeholder}
-                        readOnly={Boolean(editing) && field.name === idField}
-                        className={`h-10 w-full rounded-[8px] border border-[var(--color-border)] px-3 text-sm text-[var(--color-text)] ${
-                          editing && field.name === idField ? "bg-[var(--color-soft-accent)]" : ""
-                        }`}
-                      />
+                      <>
+                        <input
+                          type={field.type === "number" ? "number" : field.type === "date" ? "date" : "text"}
+                          name={field.name}
+                          required={field.required}
+                          value={value}
+                          onChange={(event) => handleFieldChange(field.name, event.target.value)}
+                          placeholder={field.placeholder}
+                          list={
+                            field.suggestions?.length
+                              ? `${collectionName}-${field.name}-suggestions`
+                              : undefined
+                          }
+                          readOnly={Boolean(editing) && field.name === idField}
+                          className={`h-10 w-full rounded-[8px] border border-[var(--color-border)] px-3 text-sm text-[var(--color-text)] ${
+                            editing && field.name === idField ? "bg-[var(--color-soft-accent)]" : ""
+                          }`}
+                        />
+                        {field.suggestions?.length ? (
+                          <datalist id={`${collectionName}-${field.name}-suggestions`}>
+                            {field.suggestions.map((suggestion) => (
+                              <option key={suggestion} value={suggestion} />
+                            ))}
+                          </datalist>
+                        ) : null}
+                      </>
                     )}
 
                     {field.help && (

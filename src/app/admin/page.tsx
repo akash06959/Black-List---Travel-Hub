@@ -16,6 +16,10 @@ import {
   type EnquiryRecord,
 } from "@/data/travel";
 import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
+import {
+  loadCollectionRecords,
+  type AdminCollectionRecord,
+} from "@/lib/adminCollections";
 import { DEFAULT_QUOTES } from "@/lib/content";
 import {
   isAdminUser,
@@ -160,7 +164,8 @@ export default function AdminDashboardPage() {
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [overviewError, setOverviewError] = useState("");
 
-  const { packages } = useSiteContent();
+  const { packages, vehicles } = useSiteContent();
+  const [liveCustomers, setLiveCustomers] = useState<AdminCollectionRecord[]>([]);
   const [enquiries] = useState<EnquiryRecord[]>(SAMPLE_ENQUIRIES);
   const [destinations] = useState<Destination[]>(DESTINATIONS);
   const [bookings] = useState<BookingRecord[]>(SAMPLE_BOOKINGS);
@@ -219,6 +224,29 @@ export default function AdminDashboardPage() {
 
     return () => unsubscribe();
   }, [firebaseReady]);
+
+  useEffect(() => {
+    if (!isAuthorized || !liveData) return;
+
+    let cancelled = false;
+
+    function loadCustomers() {
+      loadCollectionRecords("customers")
+        .then((records) => {
+          if (!cancelled) setLiveCustomers(records);
+        })
+        .catch(() => {
+          // Keep the customer dropdown empty if records cannot be loaded.
+        });
+    }
+
+    loadCustomers();
+    window.addEventListener("blt:content-updated", loadCustomers);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("blt:content-updated", loadCustomers);
+    };
+  }, [isAuthorized, liveData]);
 
   useEffect(() => {
     if (!isAuthorized || !liveData) return;
@@ -300,6 +328,32 @@ export default function AdminDashboardPage() {
     label: `${pkg.name} (${pkg.slug})`,
     value: pkg.slug,
     autofill: { packageName: pkg.name },
+  }));
+
+  const customerOptions = liveCustomers
+    .filter((record) => record.deleted !== true)
+    .map((record) => {
+      const rawName = typeof record.name === "string" ? record.name.trim() : "";
+      const phone = typeof record.phone === "string" ? record.phone.trim() : "";
+      const email = typeof record.email === "string" ? record.email.trim() : "";
+      const label = phone ? `${rawName || "Customer"} · ${phone}` : rawName || email || record.id;
+      return {
+        label,
+        value: record.id,
+        autofill: {
+          customerName: rawName,
+          customerEmail: email,
+          customerPhone: phone,
+        },
+      };
+    });
+
+  const vehicleOptions = vehicles.map((vehicle) => ({
+    label: `${vehicle.name} · ${vehicle.capacity}`,
+    value: vehicle.id,
+    autofill: vehicle.driverName
+      ? { assignedDriver: vehicle.driverName }
+      : undefined,
   }));
 
   const sidebarContent: ReactNode = (
@@ -719,13 +773,20 @@ export default function AdminDashboardPage() {
               }))}
               fields={[
                 { name: "referenceCode", label: "Enquiry number (ENQ-…)", wide: true },
+                {
+                  name: "customerId",
+                  label: "Existing customer",
+                  type: "select",
+                  options: customerOptions,
+                  placeholder: "Select a customer",
+                  help: "Fills the customer name, phone and email.",
+                },
                 { name: "customerName", label: "Customer name", required: true, wide: true },
                 { name: "packageName", label: "Interested package", type: "select", options: packageNameOptions, placeholder: "Select a package" },
                 { name: "status", label: "Enquiry status", type: "select", required: true, options: ["New", "Contacted", "Discussion", "Quoted", "Converted", "Closed"] },
                 { name: "customerEmail", label: "Email" },
                 { name: "customerPhone", label: "Phone", required: true },
                 { name: "packageId", label: "Package ID", type: "select", options: packageIdOptions, placeholder: "Select a package", copyTo: ["packageSlug"] },
-                { name: "customerId", label: "Customer ID" },
                 { name: "travelDates", label: "Preferred travel date", type: "date", min: todayIso },
                 { name: "travellers", label: "Number of travellers", type: "number" },
                 { name: "notes", label: "Notes", type: "textarea", wide: true },
@@ -792,7 +853,14 @@ export default function AdminDashboardPage() {
                 { name: "departureLocation", label: "Departure location", required: true },
                 { name: "maximumCapacity", label: "Maximum capacity", type: "number", required: true },
                 { name: "confirmedTravellerCount", label: "Confirmed travellers", type: "number" },
-                { name: "assignedVehicleId", label: "Assigned vehicle ID" },
+                {
+                  name: "assignedVehicleId",
+                  label: "Assigned vehicle",
+                  type: "select",
+                  options: vehicleOptions,
+                  placeholder: "Not assigned",
+                  help: "Fills the driver name when the vehicle has one on file.",
+                },
                 { name: "assignedDriver", label: "Assigned driver" },
                 { name: "tourCoordinator", label: "Tour coordinator" },
                 { name: "tourStatus", label: "Tour status", type: "select", required: true, options: ["Upcoming", "Active", "Completed", "Cancelled"] },

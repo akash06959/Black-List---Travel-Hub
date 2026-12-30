@@ -104,7 +104,7 @@ export function AdminSiteImagesSection({ liveMode }: { liveMode: boolean }) {
     setSavedKey("");
   }
 
-  /** Uploads straight to Firebase Storage and saves the returned URL immediately. */
+  /** Uploads straight to Cloudinary and saves the returned URL immediately. */
   async function handleUploaded(slot: SiteImageSlot, url: string) {
     const alt = (drafts[slot.key]?.alt ?? "").trim() || slot.alt;
 

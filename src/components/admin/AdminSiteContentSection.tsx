@@ -7,6 +7,7 @@ import { saveAdminRecord } from "@/lib/adminCollections";
 import { DEFAULT_HERO_SLIDES } from "@/data/home";
 import { AGENCY_STRENGTHS } from "@/data/travel";
 import { SITE_TEXT_GROUPS, type SiteTextGroupDef } from "@/lib/siteTexts";
+import { SITE_IMAGE_SLOTS } from "@/lib/siteImages";
 
 type ContentSectionKey =
   | "hero-slides"
@@ -280,18 +281,44 @@ export function AdminSiteContentSection({ liveMode }: { liveMode: boolean }) {
             status: "Published",
             image: slide.image,
             description: slide.description,
+            quote: slide.quote ?? "",
             imageAlt: slide.imageAlt,
             imageKey: slide.imageKey ?? "",
             order: slide.order,
           }))}
           fields={[
             { name: "heading", label: "Heading", required: true, wide: true },
-            { name: "label", label: "Eyebrow label", placeholder: "KERALA · PADDIES & PALMS" },
+            { name: "label", label: "Eyebrow label", placeholder: "KERALA · BACKWATERS & PALMS" },
             { name: "status", label: "Show on website", type: "select", required: true, options: ["Published", "Draft"] },
-            { name: "image", label: "Image URL or path", required: true },
+            {
+              name: "image",
+              label: "Slide image",
+              type: "image",
+              required: true,
+              wide: true,
+              help: "Upload the slide image from your device. Wide landscape photos (1920×1080) look best.",
+            },
             { name: "description", label: "Description", type: "textarea", required: true, wide: true },
+            {
+              name: "quote",
+              label: "Travel-note quote",
+              type: "textarea",
+              wide: true,
+              placeholder: "Some sunsets you don't photograph. You simply sit inside them.",
+              help: "Short editorial line shown in the glass quote card beside the headline on desktop and below the description on mobile.",
+            },
             { name: "imageAlt", label: "Image alt text" },
-            { name: "imageKey", label: "Site Images key (optional)", placeholder: "home.hero.kashmir" },
+            {
+              name: "imageKey",
+              label: "Site Images override (optional)",
+              type: "select",
+              placeholder: "No website image override",
+              options: SITE_IMAGE_SLOTS.map((slot) => ({
+                label: `${slot.label} (${slot.key})`,
+                value: slot.key,
+              })),
+              help: "When set, the matching image from the Site Images tab replaces the uploaded slide image.",
+            },
             { name: "order", label: "Display order", type: "number" },
           ]}
         />
